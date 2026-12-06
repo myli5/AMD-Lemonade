@@ -1,0 +1,71 @@
+# Example pipeline config. Every key is optional except where noted; defaults live in src/ftpipe/config.py.
+run_name: unit-converter-v1
+output_dir: runs
+seed: 42
+
+data:
+  # Local .jsonl / .json / .csv file, or "hf:<dataset_id>" for a Hugging Face dataset.
+  source: data/sample/unit_conversions.jsonl
+  hf_split: train
+  format: auto            # auto | messages | alpaca | prompt_completion
+  system_prompt: "You are a precise unit-conversion assistant. Reply with the converted value and unit only, rounded to 2 decimals."
+  val_ratio: 0.1
+  test_ratio: 0.1
+  max_test_samples: 100
+  dedupe: true
+  max_tokens: 1024        # examples longer than this (after chat templating) are dropped
+
+model:
+  base: Qwen/Qwen2.5-0.5B-Instruct
+  trust_remote_code: false
+
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.05
+  target_modules: all-linear
+
+train:
+  epochs: 3
+  learning_rate: 2.0e-4
+  batch_size: 8
+  grad_accum: 2
+  warmup_ratio: 0.03
+  lr_scheduler: cosine
+  logging_steps: 10
+  eval_steps: 25
+  gradient_checkpointing: true
+  precision: auto         # auto | bf16 | fp16 | fp32
+  device: auto            # auto | cuda | cpu   (ROCm builds of PyTorch report as "cuda")
+  early_stopping_patience: 3
+  max_steps: -1
+
+export:
+  llama_cpp_dir: tools/llama.cpp
+  auto_clone_llama_cpp: true
+  outtype: q8_0           # f16 | bf16 | q8_0  (done by convert_hf_to_gguf.py)
+  quantize: null          # e.g. Q4_K_M — needs a llama-quantize binary (quantize_bin)
+  quantize_bin: null
+
+lemonade:
+  base_url: http://localhost:13305   # older Lemonade Server releases used http://localhost:8000
+  api_key: null                       # or set LEMONADE_API_KEY
+  model_name: user.unit-converter
+  recipe: llamacpp
+  labels: [chat]
+  deploy_strategy: local_path         # local_path | extra_models_dir | huggingface
+  extra_models_dir: null              # required for extra_models_dir strategy
+  hf_repo: null                       # required for huggingface strategy, e.g. your-name/unit-converter-gguf
+  ctx_size: 4096
+  llamacpp_backend: null              # e.g. vulkan | rocm | cpu ; null = Lemonade default
+  enable_thinking: false              # disable reasoning for smoke test/eval; null = model default
+
+evaluate:
+  baseline_model: auto    # auto = also convert+deploy the untuned base model with the same quantization;
+                          # or name any Lemonade model (e.g. Qwen3-0.6B-GGUF); or null to skip
+  max_tokens: 64
+  temperature: 0.0
+  primary_metric: exact_match                 # exact_match | token_f1 | rouge_l
+  min_score: 0.5                              # fine-tuned model must reach this
+  min_improvement: 0.0                        # ...and beat the baseline by this much
+  rollback_on_fail: true                      # delete the deployed model if the gate fails

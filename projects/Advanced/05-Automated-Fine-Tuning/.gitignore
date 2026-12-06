@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+runs/
+tools/
+*.gguf
+demo/.tts_cache/
+*.narration.wav

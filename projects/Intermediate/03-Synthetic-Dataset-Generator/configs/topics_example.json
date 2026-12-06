@@ -1,0 +1,39 @@
+{
+  "mode": "topics",
+  "domain": "practical Python programming",
+  "language": "English",
+  "seed_topics": [
+    "file handling and paths",
+    "data processing with lists and dictionaries",
+    "error handling and debugging",
+    "writing command-line tools"
+  ],
+  "subtopics_per_topic": 3,
+  "samples_per_subtopic": 2,
+  "personas": [
+    "a data analyst who knows Excel but is new to Python",
+    "a CS student preparing for exams",
+    "a senior backend engineer in a hurry",
+    "a hobbyist automating chores on Windows"
+  ],
+  "task_types": [
+    "conceptual explanation",
+    "write code from a spec",
+    "debug a provided snippet",
+    "compare two approaches",
+    "step-by-step how-to"
+  ],
+  "difficulties": ["easy", "medium", "hard"],
+  "system_prompt": "You are a precise, friendly Python tutor. Give correct, runnable code and explain briefly.",
+  "models": {
+    "generator": "Qwen3-4B-GGUF",
+    "judge": "Qwen3-4B-GGUF",
+    "embedder": "nomic-embed-text-v1-GGUF"
+  },
+  "generation": { "prompt_temperature": 0.9, "answer_temperature": 0.6, "max_answer_tokens": 1200, "no_think": true },
+  "quality": { "enable_judge": true, "min_score": 7, "enable_dedup": true, "dedup_threshold": 0.92, "min_answer_chars": 40 },
+  "split": { "val_fraction": 0.1 },
+  "concurrency": 2,
+  "seed": 42,
+  "output_dir": "output/topics"
+}

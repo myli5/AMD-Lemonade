@@ -1,0 +1,21 @@
+{
+  "mode": "documents",
+  "domain": "question answering over internal documents",
+  "language": "English",
+  "documents_dir": "seeds/docs",
+  "chunk_chars": 1800,
+  "samples_per_chunk": 3,
+  "personas": ["a new employee", "a customer", "a support agent"],
+  "task_types": ["factual question", "how-to question", "ask for a summary of one section", "scenario / what-if question"],
+  "difficulties": ["easy", "medium", "hard"],
+  "system_prompt": "You are a knowledgeable assistant. Answer accurately and concisely.",
+  "models": {
+    "generator": "Qwen3-4B-GGUF",
+    "judge": "Qwen3-4B-GGUF",
+    "embedder": "nomic-embed-text-v1-GGUF"
+  },
+  "quality": { "enable_judge": true, "min_score": 7, "enable_dedup": true, "dedup_threshold": 0.92 },
+  "concurrency": 2,
+  "seed": 7,
+  "output_dir": "output/documents"
+}

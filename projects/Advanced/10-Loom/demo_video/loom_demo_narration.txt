@@ -1,0 +1,44 @@
+[1] Intro
+This is Loom, a local agent harness. You give it a complex task. It breaks the task into subtasks, carries them out with real tools, checks its own work, and delivers a finished result. Every model call in this demo ran locally, on Lemonade Server, with the Qwen3 4B model, on a Ryzen A I Max plus 395. Nothing left the machine.
+
+[2] The task
+Here is the request. Analyze the customer orders file, identify data quality problems, clean the data, create a DuckDB database, generate SQL analytics, and produce an HTML report. The workspace starts with a single CSV file of 621 rows, and one command starts the run.
+
+[3] The data
+The data is deliberately messy, like real exports. There are exact duplicate rows, and order IDs reused with conflicting data. Emails are missing or malformed. Quantities are zero or negative. Prices are missing or formatted with dollar signs. Dates mix formats, some are invalid, and some are in the future. Country and status values come in different spellings and cases. The agent is not told any of this. It has to find it.
+
+[4] Architecture
+Loom works in four stages. First, the model writes a plan, constrained to a JSON schema, where every subtask names the files it must produce. Second, an executor works through each subtask in a tool loop: profiling CSVs, writing and editing files, running Python and SQL, building the report, plus any tools from external MCP servers. Third, and this is the important part, every subtask is verified. Code checks decide pass or fail, an LLM reviewer can add issues, and a failure triggers a retry with the concrete problems fed back. Finally, all outputs are checked again and the run is summarised. All model calls go to Lemonade's OpenAI compatible endpoint on localhost.
+
+[5] Planning
+Planning took 8 seconds. The model produced a five step plan: inspect the data, clean it, load it into DuckDB, write SQL analytics, and build the HTML report. Each step names its output file, and those files are exactly what the verifier will check.
+
+[6] Subtask 1
+In subtask one, the agent calls the inspect C S V tool. It counts fifteen exact duplicate rows and order IDs with conflicting data. It flags malformed emails, negative and zero quantities, unparseable and future dates, a stray dollar sign, and inconsistent country and status values. The agent writes these findings to a markdown report, which passes its check.
+
+[7] Subtask 2 · attempt 1
+Subtask two is where things get interesting. On the first attempt, the agent writes a pandas cleaning script, runs it successfully, and declares the step finished. A naive agent would stop here. But Loom re-profiles every cleaned CSV, and it finds that six order IDs are still duplicated. The check fails, with the exact fix attached, and the subtask is retried with that feedback.
+
+[8] Subtask 2 · attempt 2
+On the second attempt, the model guesses a column called date, which does not exist. Instead of a long pandas traceback, Loom returns the failing line of the script, the error, and the real column names of the CSV the script reads. The model fixes that one line by line number with edit file. After 12 model turns across both attempts, the script runs cleanly. The re-profile finds no remaining problems, and the cleaned file has 577 rows.
+
+[9] Cleaning code
+This is the cleaning script the model wrote. It strips whitespace, removes duplicate rows and duplicate order IDs, parses prices and dates, normalises countries and statuses, blanks malformed emails while keeping those orders, and drops orders with invalid quantities, missing prices, or bad and future dates.
+
+[10] Subtasks 3–4
+Subtask three loads the cleaned CSV into DuckDB with a single SQL statement. The check confirms an orders table with 577 rows. In subtask four, the model writes seven analytics queries, including totals, revenue by month, country and product, a status breakdown, and top customers. It runs the queries as it writes them. The verifier then runs every query in the file against the database. Earlier test runs failed this check with MySQL date functions that DuckDB does not have, so the check does real work.
+
+[11] Deliverable
+Subtask five produces the deliverable. The model writes the summary and the narrative, and points the report tool at the SQL file. Loom runs each query and renders it as a section with a chart and a table, with the SQL behind every number one click away. The report is checked too: it must parse, contain data tables, and have no failed queries. Here it is: totals, revenue by month, by country, by product, the status breakdown, and the top customers, all from the cleaned data.
+
+[12] Timeline
+This is the whole run, from the event log. It took 17 minutes and 36 model calls. Most of the time went into cleaning, including the attempt that failed verification, shown in red, and the retry that fixed it. The model generated about 30 thousand tokens, most of them reasoning, all on the local GPU.
+
+[13] Audit
+Finally, an independent audit of the outputs, separate from the agent's own checks. The raw file had 621 rows. The clean file has 577, with no duplicate rows or order IDs, exactly six countries and five statuses, no invalid quantities, prices or dates, and no malformed emails. The DuckDB table matches, with 577 orders. One honest caveat: the agent's final summary says 25 blank emails, but the data has 24. That number came from the model's own notes, which is exactly why the code checks decide.
+
+[14] Built for small models
+Getting a four billion parameter model to do this reliably took guardrails, each found by running it for real. Runaway reasoning is capped. Broken tool calls never poison the conversation. Error loops get readable errors, line-number edits, and a fresh attempt after four identical failures. The verifier decides with code, never with the model's opinion. Outputs that passed are snapshotted, so a retry can never make them worse. And short playbooks give the model the know-how a larger model would bring on its own.
+
+[15] Try it
+To try it, run loom demo, or loom run with any task in any project folder. Loom's tools can also be served to other apps over MCP, and there's an optional REST API and a live dashboard. A larger local model will plan and code better, and switching takes one flag. That's Loom: plan, act, verify, deliver, all on your own machine.

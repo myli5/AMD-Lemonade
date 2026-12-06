@@ -1,0 +1,27 @@
+# Prometheus config for Local LLM Observability (native Windows run).
+# rule_files paths are resolved relative to this file.
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+rule_files:
+  - rules/*.yml
+
+scrape_configs:
+  # Lemonade's built-in exporter: per-model tokens/sec, TTFT, token counters,
+  # llama.cpp backend counters, and CPU/RAM/GPU/VRAM/NPU totals.
+  - job_name: lemonade
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["127.0.0.1:13305"]
+
+  # Companion exporter (exporter/llmobs.py): latency histograms from the
+  # measuring proxy + probe, per-engine GPU, per-model process RAM/VRAM.
+  - job_name: llmobs
+    static_configs:
+      - targets: ["127.0.0.1:9877"]
+
+  - job_name: prometheus
+    scrape_interval: 15s
+    static_configs:
+      - targets: ["127.0.0.1:9090"]

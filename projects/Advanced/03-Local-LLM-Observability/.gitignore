@@ -1,0 +1,7 @@
+.venv/
+.tools/
+.run/
+data/
+logs/
+__pycache__/
+demo/build/

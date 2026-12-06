@@ -1,0 +1,92 @@
+groups:
+  - name: llm-recording
+    interval: 15s
+    rules:
+      # --- throughput (Lemonade native counters) -----------------------------
+      - record: lemonade:output_tokens:rate1m
+        expr: sum by (model_name) (rate(lemonade_model_output_tokens_total[1m]))
+      - record: lemonade:prompt_tokens:rate1m
+        expr: sum by (model_name) (rate(lemonade_model_prompt_tokens_total[1m]))
+      - record: lemonade:requests:rate1m
+        expr: sum by (model_name) (rate(lemonade_model_requests_total[1m]))
+      # Decode tok/s averaged over generation time (llama.cpp's own clock).
+      - record: lemonade:decode_tokens_per_second:avg1m
+        expr: |
+          sum by (model_name) (rate(lemonade_llamacpp_tokens_predicted_total[1m]))
+            / sum by (model_name) (rate(lemonade_llamacpp_tokens_predicted_seconds_total[1m]) > 0)
+
+      # --- latency percentiles (llmobs histograms) ------------------------
+      - record: llmobs:ttft_seconds:p50_5m
+        expr: histogram_quantile(0.50, sum by (le, model) (rate(llmobs_time_to_first_token_seconds_bucket[5m])))
+      - record: llmobs:ttft_seconds:p95_5m
+        expr: histogram_quantile(0.95, sum by (le, model) (rate(llmobs_time_to_first_token_seconds_bucket[5m])))
+      - record: llmobs:request_duration_seconds:p50_5m
+        expr: histogram_quantile(0.50, sum by (le, model) (rate(llmobs_request_duration_seconds_bucket{endpoint="chat"}[5m])))
+      - record: llmobs:request_duration_seconds:p95_5m
+        expr: histogram_quantile(0.95, sum by (le, model) (rate(llmobs_request_duration_seconds_bucket{endpoint="chat"}[5m])))
+      - record: llmobs:decode_tokens_per_second:p50_5m
+        expr: histogram_quantile(0.50, sum by (le, model) (rate(llmobs_decode_tokens_per_second_bucket[5m])))
+
+      # --- resources ------------------------------------------------------
+      - record: llmobs:gpu_utilization_percent:primary
+        expr: max(llmobs_gpu_utilization_percent and on (luid) (llmobs_gpu_primary == 1))
+      - record: llmobs:host_memory_used:ratio
+        expr: llmobs_host_memory_bytes{state="used"} / ignoring (state) llmobs_host_memory_bytes{state="total"}
+
+  - name: llm-alerts
+    rules:
+      - alert: LemonadeDown
+        expr: up{job="lemonade"} == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: Lemonade server is not reachable on :13305
+
+      - alert: LLMObsExporterDown
+        expr: up{job="llmobs"} == 0
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: llmobs companion exporter is not reachable on :9877
+
+      - alert: SlowTimeToFirstToken
+        expr: llmobs:ttft_seconds:p95_5m > 2
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "p95 TTFT for {{ $labels.model }} is {{ $value | humanizeDuration }}"
+
+      - alert: LowDecodeThroughput
+        expr: llmobs:decode_tokens_per_second:p50_5m < 10
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "Median decode speed for {{ $labels.model }} is {{ $value | printf \"%.1f\" }} tok/s"
+
+      - alert: LLMRequestErrors
+        expr: sum by (model) (rate(llmobs_requests_total{status=~"5.."}[5m])) > 0
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.model }} is returning errors"
+
+      - alert: SyntheticProbeFailing
+        # Counter-based: rounds skipped because Lemonade is busy are not failures.
+        expr: sum(increase(llmobs_probe_failures_total[10m])) >= 2
+        labels: {severity: warning}
+        annotations:
+          summary: "The synthetic LLM probe failed {{ $value | printf \"%.0f\" }} times in 10 minutes"
+
+      - alert: HostMemoryPressure
+        expr: llmobs:host_memory_used:ratio > 0.92
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "Host RAM {{ $value | humanizePercentage }} used: models may be swapping"
+
+      - alert: GPUSaturated
+        expr: llmobs:gpu_utilization_percent:primary > 95
+        for: 10m
+        labels: {severity: info}
+        annotations:
+          summary: GPU has been above 95% for 10 minutes

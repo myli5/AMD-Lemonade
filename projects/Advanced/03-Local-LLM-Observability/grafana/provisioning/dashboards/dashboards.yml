@@ -1,0 +1,10 @@
+apiVersion: 1
+providers:
+  - name: local-llm
+    folder: Local LLM
+    type: file
+    allowUiUpdates: true
+    updateIntervalSeconds: 30
+    options:
+      # LLMOBS_HOME is set by scripts/start.ps1
+      path: ${LLMOBS_HOME}/grafana/dashboards

@@ -1,0 +1,6 @@
+.env
+.venv/
+.neo4j/
+demo_video/build/
+__pycache__/
+*.pyc

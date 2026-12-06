@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lemonade GraphRAG · Knowledge Graph Assistant</title>
+<script src="https://unpkg.com/vis-network@9.1.9/standalone/umd/vis-network.min.js"></script>
+<style>
+  :root {
+    --bg:#f6f7f4; --panel:#ffffff; --ink:#1d2321; --muted:#6b7570; --line:#e3e6e1;
+    --accent:#d4a514; --accent-ink:#4a3a00; --accent-soft:#fbf3d6; --ok:#2f8f5b; --bad:#c2453a;
+    --radius:12px; --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+  }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--ink);
+    font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { display:flex; align-items:center; gap:14px; padding:10px 18px; border-bottom:1px solid var(--line); background:var(--panel); }
+  header h1 { font-size:16px; margin:0; font-weight:650; letter-spacing:-.01em; }
+  header h1 span { color:var(--accent); }
+  .pill { font-size:12px; padding:2px 9px; border-radius:99px; background:#eef0ec; color:var(--muted); white-space:nowrap; }
+  .pill.ok::before, .pill.bad::before { content:"●"; margin-right:5px; }
+  .pill.ok::before { color:var(--ok); } .pill.bad::before { color:var(--bad); }
+  .spacer { flex:1; }
+  main { display:grid; grid-template-columns: minmax(380px, 1fr) 1.25fr; height: calc(100% - 51px); }
+  section { display:flex; flex-direction:column; min-height:0; }
+  #chatPane { border-right:1px solid var(--line); background:var(--panel); }
+  #messages { flex:1; overflow:auto; padding:18px; display:flex; flex-direction:column; gap:14px; }
+  .msg { max-width: 92%; padding:10px 14px; border-radius:var(--radius); white-space:pre-wrap; word-wrap:break-word; }
+  .msg.user { align-self:flex-end; background:var(--accent-soft); color:var(--accent-ink); }
+  .msg.bot { align-self:flex-start; background:#f3f4f1; }
+  .msg .meta { font-size:11.5px; color:var(--muted); margin-top:8px; white-space:normal; }
+  .msg code, .msg pre { font-family:var(--mono); font-size:12.5px; }
+  .msg pre { background:#fff; border:1px solid var(--line); padding:8px; border-radius:8px; overflow:auto; white-space:pre-wrap; }
+  .cite { display:inline-block; font-size:11px; font-weight:600; padding:0 5px; border-radius:5px; background:var(--accent-soft); color:var(--accent-ink); cursor:pointer; }
+  details.sources { margin-top:8px; font-size:12.5px; white-space:normal; }
+  details.sources summary { cursor:pointer; color:var(--muted); }
+  .src { border-left:3px solid var(--accent); padding:4px 8px; margin:6px 0; background:#fff; border-radius:0 6px 6px 0; }
+  .src b { font-size:11.5px; }
+  .empty { margin:auto; text-align:center; color:var(--muted); max-width:380px; }
+  .empty h2 { color:var(--ink); font-size:18px; margin-bottom:6px; }
+  .suggest { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-top:12px; }
+  .suggest button { font-size:12.5px; }
+  form#ask { display:flex; gap:8px; padding:12px; border-top:1px solid var(--line); }
+  textarea, input[type=text], select { font:inherit; color:inherit; border:1px solid var(--line); border-radius:10px; padding:9px 11px; background:#fff; }
+  textarea { flex:1; resize:none; height:44px; }
+  textarea:focus, input:focus, select:focus { outline:2px solid var(--accent); outline-offset:-1px; }
+  button { font:inherit; border:1px solid var(--line); background:#fff; border-radius:10px; padding:7px 12px; cursor:pointer; color:var(--ink); }
+  button:hover { border-color:#c9cdc6; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#231b00; font-weight:600; }
+  button:disabled { opacity:.5; cursor:default; }
+  .tabs { display:flex; gap:4px; padding:8px 12px 0; border-bottom:1px solid var(--line); background:var(--panel); }
+  .tabs button { border:none; border-bottom:2px solid transparent; border-radius:0; background:none; color:var(--muted); padding:8px 12px; }
+  .tabs button.active { color:var(--ink); border-bottom-color:var(--accent); font-weight:600; }
+  .tab { display:none; flex:1; min-height:0; flex-direction:column; }
+  .tab.active { display:flex; }
+  .toolbar { display:flex; gap:8px; padding:10px 12px; align-items:center; flex-wrap:wrap; }
+  #network { flex:1; min-height:0; background:var(--panel); margin:0 12px; border:1px solid var(--line); border-radius:var(--radius); }
+  #nodeInfo { margin:10px 12px 12px; padding:10px 12px; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); max-height:30%; overflow:auto; font-size:13px; }
+  #nodeInfo:empty { display:none; }
+  .legend { display:flex; gap:10px; flex-wrap:wrap; font-size:12px; color:var(--muted); }
+  .legend i { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:4px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:14px; margin:12px; }
+  .card h3 { margin:0 0 8px; font-size:14px; }
+  .stats { display:grid; grid-template-columns:repeat(5, 1fr); gap:8px; }
+  .stat { background:#f3f4f1; border-radius:10px; padding:10px; }
+  .stat b { display:block; font-size:20px; font-variant-numeric: tabular-nums; }
+  .stat span { font-size:12px; color:var(--muted); }
+  .bar { height:6px; background:#eef0ec; border-radius:99px; overflow:hidden; margin-top:8px; }
+  .bar > div { height:100%; background:var(--accent); width:0; transition:width .3s; }
+  .muted { color:var(--muted); font-size:12.5px; }
+  #drop { border:2px dashed var(--line); border-radius:var(--radius); padding:22px; text-align:center; color:var(--muted); cursor:pointer; }
+  #drop.over { border-color:var(--accent); background:var(--accent-soft); }
+  ul.docs { margin:6px 0 0; padding-left:18px; }
+  .scroll { overflow:auto; }
+  .typing::after { content:"▍"; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity:0; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>🍋 Lemonade <span>GraphRAG</span></h1>
+  <span id="stLemon" class="pill">Lemonade…</span>
+  <span id="stNeo" class="pill">Neo4j…</span>
+  <span class="spacer"></span>
+  <span id="stCounts" class="pill"></span>
+</header>
+<main>
+  <section id="chatPane">
+    <div id="messages">
+      <div class="empty" id="empty">
+        <h2>Ask your knowledge graph</h2>
+        <div>Answers are grounded in entities, relationships and source text stored in Neo4j, generated locally by Lemonade.</div>
+        <div class="suggest" id="suggest"></div>
+      </div>
+    </div>
+    <form id="ask">
+      <select id="mode" title="Retrieval mode">
+        <option value="auto">Auto</option>
+        <option value="local">Local (entities)</option>
+        <option value="global">Global (communities)</option>
+        <option value="cypher">Cypher (text2cypher)</option>
+      </select>
+      <textarea id="q" placeholder="Ask a question… (Enter to send)" title="Enter to send, Shift+Enter for a new line"></textarea>
+      <button class="primary" id="send">Send</button>
+    </form>
+  </section>
+
+  <section>
+    <div class="tabs">
+      <button data-tab="graphTab" class="active">Graph</button>
+      <button data-tab="ingestTab">Ingest</button>
+      <button data-tab="statsTab">Overview</button>
+    </div>
+
+    <div class="tab active" id="graphTab">
+      <div class="toolbar">
+        <input type="text" id="focus" placeholder="Focus on entity…" style="width:200px">
+        <select id="hops"><option value="1">1 hop</option><option value="2">2 hops</option></select>
+        <button id="loadGraph">Show</button>
+        <button id="fullGraph">Top of graph</button>
+        <span class="spacer"></span>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div id="network"></div>
+      <div id="nodeInfo"></div>
+    </div>
+
+    <div class="tab" id="ingestTab">
+      <div class="scroll">
+        <div class="card">
+          <h3>Add documents</h3>
+          <div id="drop"><span id="dropLabel">Drop .txt / .md / .pdf / .html / .csv files here, or click to choose</span></div>
+          <input type="file" id="files" multiple hidden>
+          <p class="muted">…or paste text:</p>
+          <input type="text" id="docName" placeholder="Document name" style="width:100%; margin-bottom:6px">
+          <textarea id="docText" style="width:100%; height:140px; resize:vertical" placeholder="Paste text to extract into the graph"></textarea>
+          <div style="display:flex; gap:8px; margin-top:8px">
+            <button class="primary" id="ingestBtn">Extract into graph</button>
+            <button id="commBtn" title="Detect communities and write reports for global search">Build communities</button>
+          </div>
+          <div id="jobMsg" class="muted" style="margin-top:10px"></div>
+          <div class="bar"><div id="jobBar"></div></div>
+        </div>
+        <div class="card muted">
+          <b>Pipeline:</b> chunk → embed chunks (Lemonade embeddings) → LLM extracts entities &amp; relations (Lemonade chat, JSON mode) →
+          MERGE into Neo4j → embed entities → Louvain communities → LLM community reports.
+          Retrieval: vector + full-text seed entities → graph neighbourhood → rerank source chunks → grounded answer.
+        </div>
+      </div>
+    </div>
+
+    <div class="tab" id="statsTab">
+      <div class="scroll">
+        <div class="card"><h3>Graph</h3><div class="stats" id="statsGrid"></div></div>
+        <div class="card"><h3>Entity types</h3><div id="types"></div></div>
+        <div class="card"><h3>Documents</h3><ul class="docs" id="docs"></ul></div>
+        <div class="card"><h3>Models</h3><div id="models" class="muted"></div></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const PALETTE = ["#d4a514","#3f7cac","#2f8f5b","#c2453a","#7b5ea7","#d07a2d","#3a9a9a","#9a6b4f","#5b6b7a","#b04f8a"];
+const typeColor = {};
+const colorFor = t => typeColor[t || "Other"] ??= PALETTE[Object.keys(typeColor).length % PALETTE.length];
+let history = [];
+let network, nodesDS, edgesDS;
+
+// ---------------- tabs
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("active", x === b));
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.id === b.dataset.tab));
+  if (b.dataset.tab === "statsTab") loadStats();
+  if (b.dataset.tab === "graphTab" && network) network.fit();
+});
+
+// ---------------- health & stats
+async function health() {
+  try {
+    const h = await (await fetch("/api/health")).json();
+    const L = $("#stLemon"), N = $("#stNeo");
+    L.className = "pill " + (h.lemonade.ok ? "ok" : "bad");
+    L.textContent = h.lemonade.ok ? `Lemonade · ${h.lemonade.chat_model}` : "Lemonade offline";
+    L.title = h.lemonade.error || h.lemonade.url;
+    N.className = "pill " + (h.neo4j.ok ? "ok" : "bad");
+    N.textContent = h.neo4j.ok ? "Neo4j connected" : "Neo4j offline";
+    N.title = h.neo4j.error || h.neo4j.uri;
+    $("#models").innerHTML = `Chat: <b>${h.lemonade.chat_model}</b><br>Embeddings: <b>${h.lemonade.embed_model}</b><br>Reranker: <b>${h.lemonade.rerank_model}</b><br>Server: ${h.lemonade.url}` +
+      (h.lemonade.missing?.length ? `<br><span style="color:var(--bad)">Not available in Lemonade: ${h.lemonade.missing.join(", ")}</span>` : "");
+  } catch (e) { console.error(e); }
+}
+async function loadStats() {
+  try {
+    const s = await (await fetch("/api/stats")).json();
+    $("#stCounts").textContent = `${s.entities} entities · ${s.relations} relations · ${s.documents} docs`;
+    $("#statsGrid").innerHTML = ["documents","chunks","entities","relations","communities"]
+      .map(k => `<div class="stat"><b>${s[k]}</b><span>${k}</span></div>`).join("");
+    const max = Math.max(1, ...s.entity_types.map(t => t.count));
+    $("#types").innerHTML = s.entity_types.map(t =>
+      `<div style="display:flex;align-items:center;gap:8px;margin:3px 0"><span style="width:110px">${esc(t.type || "?")}</span>
+       <div style="flex:1;height:8px;background:#eef0ec;border-radius:99px"><div style="height:100%;width:${100*t.count/max}%;background:${colorFor(t.type)};border-radius:99px"></div></div>
+       <span class="muted" style="width:36px;text-align:right">${t.count}</span></div>`).join("") || '<span class="muted">No entities yet.</span>';
+    $("#docs").innerHTML = s.documents_list.map(d => `<li>${esc(d.name)}</li>`).join("") || '<span class="muted">None yet - use the Ingest tab.</span>';
+    renderSuggestions(s);
+  } catch (e) { $("#stCounts").textContent = "stats unavailable"; }
+}
+function renderSuggestions(s) {
+  const box = $("#suggest");
+  if (!box) return;
+  const qs = s.entities ? ["What are the main themes in this knowledge graph?", "How are the key people connected?", "Which organizations appear and what do they do?"]
+                        : ["Open the Ingest tab to add documents first"];
+  box.innerHTML = "";
+  qs.forEach(q => { const b = document.createElement("button"); b.textContent = q; b.type = "button";
+    b.onclick = () => { if (s.entities) { $("#q").value = q; send(); } else document.querySelector('[data-tab="ingestTab"]').click(); };
+    box.appendChild(b); });
+}
+
+// ---------------- graph
+function initNetwork() {
+  nodesDS = new vis.DataSet(); edgesDS = new vis.DataSet();
+  network = new vis.Network($("#network"), { nodes: nodesDS, edges: edgesDS }, {
+    nodes: { shape: "dot", font: { size: 13, face: "system-ui", color: "#1d2321", strokeWidth: 3, strokeColor: "#fff" }, borderWidth: 0 },
+    edges: { arrows: { to: { enabled: true, scaleFactor: .5 } }, color: { color: "#c9cdc6", highlight: "#d4a514" },
+             font: { size: 10, color: "#6b7570", strokeWidth: 3, strokeColor: "#fff", align: "middle" }, smooth: { type: "continuous" } },
+    physics: { solver: "forceAtlas2Based", forceAtlas2Based: { gravitationalConstant: -60, springLength: 110 }, stabilization: { iterations: 150 } },
+    interaction: { hover: true, tooltipDelay: 150 },
+  });
+  network.on("click", async p => {
+    if (!p.nodes.length) return;
+    try {
+      const e = await (await fetch("/api/entity/" + encodeURIComponent(p.nodes[0]))).json();
+      $("#nodeInfo").innerHTML = `<b>${esc(e.name)}</b> <span class="pill">${esc(e.type || "")}</span> <span class="muted">${e.mentions} mentions</span>
+        <div style="margin:6px 0">${esc(e.description || "")}</div>
+        ${e.communities.length ? `<div class="muted">Communities: ${e.communities.map(esc).join(" · ")}</div>` : ""}
+        ${e.chunks.filter(c => c.text).map(c => `<div class="src"><b>${esc(c.doc)}</b><br>${esc(c.text)}…</div>`).join("")}
+        <button style="margin-top:6px" onclick="askAbout('${esc(e.name).replace(/'/g, "\\'")}')">Ask about ${esc(e.name)}</button>`;
+    } catch (err) { console.error(err); }
+  });
+  network.on("doubleClick", p => { if (p.nodes.length) { $("#focus").value = nodesDS.get(p.nodes[0]).label; loadGraph(); } });
+}
+function setGraph(g, highlight = []) {
+  if (!network) initNetwork();
+  const deg = {};
+  g.edges.forEach(e => { deg[e.from] = (deg[e.from] || 0) + 1; deg[e.to] = (deg[e.to] || 0) + 1; });
+  nodesDS.clear(); edgesDS.clear();
+  nodesDS.add(g.nodes.map(n => ({ id: n.id, label: n.label,
+    size: 9 + Math.min(18, (deg[n.id] || 1) * 2), title: `${n.label} (${n.type || "?"})\n${n.description || ""}`,
+    borderWidth: highlight.includes(n.id) ? 4 : 0, color: { background: colorFor(n.type), border: "#1d2321" } })));
+  edgesDS.add(g.edges.map((e, i) => ({ id: i, from: e.from, to: e.to, label: (e.label || "").toLowerCase().replace(/_/g, " "),
+    title: e.description || e.label })));
+  const types = [...new Set(g.nodes.map(n => n.type || "Other"))];
+  $("#legend").innerHTML = types.map(t => `<span><i style="background:${colorFor(t)}"></i>${esc(t)}</span>`).join("");
+}
+async function loadGraph() {
+  const focus = $("#focus").value.trim();
+  const url = `/api/graph?limit=${focus ? 120 : 150}&hops=${$("#hops").value}` + (focus ? `&focus=${encodeURIComponent(focus)}` : "");
+  try { setGraph(await (await fetch(url)).json()); } catch (e) { console.error(e); }
+}
+$("#loadGraph").onclick = loadGraph;
+$("#focus").onkeydown = e => { if (e.key === "Enter") loadGraph(); };
+$("#fullGraph").onclick = () => { $("#focus").value = ""; loadGraph(); };
+window.askAbout = name => { $("#q").value = `Tell me about ${name}.`; send(); };
+
+// ---------------- chat
+function esc(s) { return String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function md(text) {
+  let h = esc(text);
+  h = h.replace(/```(?:\w+)?\n?([\s\S]*?)```/g, (_, c) => `<pre>${c}</pre>`);
+  h = h.replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+  h = h.replace(/\[(S\d+|C\d+)\]/g, '<span class="cite" data-cite="$1">$1</span>');
+  return h;
+}
+function addMsg(role, html) {
+  $("#empty")?.remove();
+  const d = document.createElement("div");
+  d.className = "msg " + role; d.innerHTML = html;
+  $("#messages").appendChild(d); $("#messages").scrollTop = 1e9;
+  return d;
+}
+async function send(ev) {
+  ev?.preventDefault();
+  const q = $("#q").value.trim(); if (!q) return;
+  $("#q").value = ""; $("#send").disabled = true;
+  addMsg("user", esc(q));
+  const bot = addMsg("bot", '<span class="body typing">Searching the graph…</span>');
+  const body = bot.querySelector(".body");
+  let answer = "", ctx = null;
+  try {
+    const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: q, mode: $("#mode").value, history }) });
+    const reader = res.body.getReader(); const dec = new TextDecoder(); let buf = "";
+    while (true) {
+      const { value, done } = await reader.read(); if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let nl;
+      while ((nl = buf.indexOf("\n")) >= 0) {
+        const line = buf.slice(0, nl); buf = buf.slice(nl + 1);
+        if (!line.trim()) continue;
+        const ev = JSON.parse(line);
+        if (ev.type === "context") {
+          ctx = ev; body.textContent = "";
+          if (ev.graph?.nodes?.length) setGraph(ev.graph, ev.entities.map(e => e.key));
+        } else if (ev.type === "token") {
+          answer += ev.text; body.innerHTML = md(answer); $("#messages").scrollTop = 1e9;
+        } else if (ev.type === "error") {
+          body.innerHTML = `<span style="color:var(--bad)">Error: ${esc(ev.message)}</span>`;
+        }
+      }
+    }
+  } catch (e) { body.innerHTML = `<span style="color:var(--bad)">Request failed: ${esc(e.message)}</span>`; }
+  body.classList.remove("typing");
+  if (ctx) {
+    const meta = document.createElement("div"); meta.className = "meta";
+    meta.innerHTML = `mode: <b>${ctx.mode}</b>` + (ctx.entities.length ? ` · seed entities: ${ctx.entities.slice(0, 6).map(e => esc(e.name)).join(", ")}` : "") +
+      (ctx.cypher ? `<pre>${esc(ctx.cypher)}</pre>` : "") +
+      (ctx.sources.length ? `<details class="sources"><summary>${ctx.sources.length} sources</summary>${ctx.sources.map(s =>
+        `<div class="src"><b>[${s.id}] ${esc(s.doc)}</b>${s.score != null ? ` <span class="muted">score ${s.score}</span>` : ""}<br>${esc(s.text.slice(0, 600))}${s.text.length > 600 ? "…" : ""}</div>`).join("")}</details>` : "");
+    bot.appendChild(meta);
+    bot.querySelectorAll(".cite").forEach(c => c.onclick = () => { const d = bot.querySelector("details"); if (d) d.open = true; });
+  }
+  history.push({ role: "user", content: q }, { role: "assistant", content: answer });
+  history = history.slice(-8);
+  $("#send").disabled = false; $("#q").focus();
+}
+$("#ask").onsubmit = send;
+$("#q").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) send(e); };
+
+// ---------------- ingestion
+const drop = $("#drop"), fileInput = $("#files"), dropLabel = $("#dropLabel");
+const DROP_HINT = dropLabel.textContent;
+let pending = [];
+const setPending = files => { pending = [...files]; dropLabel.textContent = pending.map(f => f.name).join(", ") || DROP_HINT; };
+drop.onclick = () => fileInput.click();
+fileInput.onchange = () => { setPending(fileInput.files); fileInput.value = ""; };  // reset so the same file can be picked again
+drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); };
+drop.ondragleave = () => drop.classList.remove("over");
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove("over"); setPending(e.dataTransfer.files); };
+
+async function watchJob(id) {
+  while (true) {
+    const j = await (await fetch("/api/jobs/" + id)).json();
+    $("#jobMsg").textContent = `${j.kind}: ${j.status} - ${j.message}`;
+    $("#jobBar").style.width = (j.progress * 100) + "%";
+    if (j.status === "done" || j.status === "error") {
+      $("#ingestBtn").disabled = $("#commBtn").disabled = false;
+      if (j.status === "done") { loadStats(); loadGraph(); }
+      return j;
+    }
+    await new Promise(r => setTimeout(r, 1200));
+  }
+}
+$("#ingestBtn").onclick = async () => {
+  const fd = new FormData();
+  pending.forEach(f => fd.append("files", f));
+  fd.append("text", $("#docText").value); fd.append("name", $("#docName").value);
+  if (!pending.length && !$("#docText").value.trim()) { $("#jobMsg").textContent = "Add a file or paste some text first."; return; }
+  $("#ingestBtn").disabled = $("#commBtn").disabled = true;
+  const r = await fetch("/api/ingest", { method: "POST", body: fd });
+  if (!r.ok) { $("#jobMsg").textContent = (await r.json()).detail; $("#ingestBtn").disabled = $("#commBtn").disabled = false; return; }
+  setPending([]); $("#docText").value = "";
+  watchJob((await r.json()).job_id);
+};
+$("#commBtn").onclick = async () => {
+  $("#ingestBtn").disabled = $("#commBtn").disabled = true;
+  watchJob((await (await fetch("/api/communities", { method: "POST" })).json()).job_id);
+};
+
+health(); loadStats(); loadGraph();
+setInterval(health, 30000);
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+[
+  {
+    "question": "How did Niels Bohr build on Rutherford's work?",
+    "mode": "auto",
+    "expect": ["fixed orbits", "Rutherford model"],
+    "note": "Local search: the Bohr/Rutherford answer quoted in the results, with [S#] citations."
+  },
+  {
+    "question": "Who were Marie Curie's children and what did they do?",
+    "mode": "local",
+    "expect": ["Irène", "Ève"],
+    "note": "Local search across two documents (pioneers + legacy)."
+  },
+  {
+    "question": "What are the main themes in this collection?",
+    "mode": "auto",
+    "expect": ["Curie", "Nobel"],
+    "note": "Routed to global search: answered from community reports, cited [C#]."
+  },
+  {
+    "question": "Which people received a Nobel Prize?",
+    "mode": "cypher",
+    "expect": ["Chadwick", "Bohr"],
+    "note": "Text2Cypher: generated query is shown and run in a read-only transaction."
+  },
+  {
+    "question": "Where did Ernest Rutherford work?",
+    "mode": "cypher",
+    "expect": ["McGill", "Manchester"],
+    "note": "Text2Cypher over RELATED {type:'WORKED_AT'}."
+  }
+]

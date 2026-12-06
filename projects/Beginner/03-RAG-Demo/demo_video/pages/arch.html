@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>How it works</title><link rel="stylesheet" href="style.css"></head>
+<body><div class="card arch">
+  <h2 class="fade">How it works</h2>
+  <div class="sub fade" style="animation-delay:.2s">Two pipelines sharing one local vector store</div>
+
+  <div class="row">
+    <div class="rowlabel fade" style="animation-delay:1.2s">Index</div>
+    <div class="step fade" style="animation-delay:1.6s"><div class="t">PDF</div><div class="d">datasheets, manuals, specs</div></div>
+    <div class="arrow fade" style="animation-delay:2.2s">→</div>
+    <div class="step fade" style="animation-delay:2.4s"><div class="t">PyMuPDF</div><div class="d">page text, TOC sections, header/footer removal</div></div>
+    <div class="arrow fade" style="animation-delay:5.0s">→</div>
+    <div class="step fade" style="animation-delay:5.2s"><div class="t">Chunker</div><div class="d">code- and table-aware chunks</div></div>
+    <div class="arrow fade" style="animation-delay:7.6s">→</div>
+    <div class="step hl fade" style="animation-delay:7.8s"><div class="t">Lemonade</div><div class="d">/embeddings (nomic-embed)</div></div>
+  </div>
+
+  <div class="store fade" style="animation-delay:9.4s"><span class="pill">ChromaDB</span> cosine similarity · persistent on disk · file + page + section metadata</div>
+
+  <div class="row">
+    <div class="rowlabel fade" style="animation-delay:11.4s">Ask</div>
+    <div class="step fade" style="animation-delay:11.8s"><div class="t">Question</div><div class="d">any language</div></div>
+    <div class="arrow fade" style="animation-delay:12.6s">→</div>
+    <div class="step fade" style="animation-delay:12.8s"><div class="t">Rewrite</div><div class="d">follow-ups made stand-alone (LLM)</div></div>
+    <div class="arrow fade" style="animation-delay:14.6s">→</div>
+    <div class="step fade" style="animation-delay:14.8s"><div class="t">Hybrid search</div><div class="d">vectors + exact IDs (SPI_CR1, 0x4000…)</div></div>
+    <div class="arrow fade" style="animation-delay:18.4s">→</div>
+    <div class="step fade" style="animation-delay:18.6s"><div class="t">Rerank</div><div class="d">optional, Lemonade /reranking</div></div>
+    <div class="arrow fade" style="animation-delay:20.8s">→</div>
+    <div class="step hl fade" style="animation-delay:21.0s"><div class="t">Cited answer</div><div class="d">local chat model, streamed, [n] → file + page</div></div>
+  </div>
+</div></body></html>

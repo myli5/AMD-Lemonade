@@ -1,0 +1,8 @@
+[server]
+# Only accept connections from this computer (no LAN / internet access)
+address = "localhost"
+port = 8501
+headless = true
+
+[browser]
+gatherUsageStats = false

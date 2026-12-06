@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Terminal</title><link rel="stylesheet" href="style.css"></head>
+<body><div class="termwrap"><div class="term">
+  <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="title">PowerShell · ln-rag</span></div>
+  <div id="screen"></div>
+</div></div>
+<script>
+  // Driven by record.py: real commands run in a real process, their stdout is streamed here.
+  const screen = document.getElementById('screen');
+  const caret = document.createElement('span'); caret.className = 'caret'; caret.textContent = ' ';
+  let out = null;
+  function prompt() {
+    const p = document.createElement('span'); p.className = 'ps'; p.textContent = 'PS C:\\…\\ln-rag> ';
+    screen.appendChild(p);
+    out = document.createElement('span'); out.className = 'cmd'; screen.appendChild(out);
+    screen.appendChild(caret);
+  }
+  window.term = {
+    typeChar(c) { out.textContent += c; },
+    startOutput() { out = document.createElement('span'); screen.insertBefore(document.createTextNode('\n'), caret); screen.insertBefore(out, caret); },
+    write(t) { out.textContent += t; screen.scrollTop = screen.scrollHeight; },
+    prompt() { caret.remove(); if (!screen.textContent.endsWith('\n')) screen.appendChild(document.createTextNode('\n')); prompt(); },
+  };
+  prompt();
+</script></body></html>

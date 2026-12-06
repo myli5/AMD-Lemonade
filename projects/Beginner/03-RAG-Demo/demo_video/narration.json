@@ -1,0 +1,60 @@
+{
+  "voice": "af_heart",
+  "scenes": [
+    {
+      "id": "title",
+      "text": "This is the Technical PDF Assistant: ask questions about datasheets, manuals and specs, and get answers that cite their sources. Everything runs locally on this PC. No cloud, and no API keys.",
+      "speech": "This is the Technical PDF Assistant: ask questions about datasheets, manuals and specs, and get answers that cite their sources. Everything runs locally, on this PC. No cloud, and no API keys."
+    },
+    {
+      "id": "arch",
+      "text": "Here's how it works. PyMuPDF extracts each page, keeps the table-of-contents sections, strips headers and footers, and splits the text into code- and table-aware chunks. Lemonade Server embeds the chunks and ChromaDB stores the vectors. At question time, follow-ups are rewritten, vector search is combined with exact identifier matching, an optional reranker sorts the hits, and a local chat model streams an answer with file and page citations.",
+      "speech": "Here's how it works. Pie M U PDF extracts each page, keeps the table of contents sections, strips headers and footers, and splits the text into code and table aware chunks. Lemonade Server embeds the chunks, and Chroma D B stores the vectors. At question time, follow-ups are rewritten, vector search is combined with exact identifier matching, an optional reranker sorts the hits, and a local chat model streams an answer, with file and page citations."
+    },
+    {
+      "id": "models",
+      "text": "Let's start from the beginning. Lemonade Server is running in the background. The models command checks the connection and lists what's installed: Bonsai 8B for chat, nomic-embed for embeddings, and a tiny Jina reranker.",
+      "speech": "Let's start from the beginning. Lemonade Server is running in the background. The models command checks the connection, and lists what's installed: Bonsai eight B for chat, Nomic Embed for embeddings, and a tiny Jina reranker."
+    },
+    {
+      "id": "ui",
+      "text": "Now the web UI. The sidebar confirms the Lemonade connection and the models in use. The document library is empty, so let's add a PDF.",
+      "speech": "Now, the web UI. The sidebar confirms the Lemonade connection, and the models in use. The document library is empty, so let's add a PDF."
+    },
+    {
+      "id": "ingest",
+      "text": "We'll upload the Ryzen AI software documentation, an 82-page technical manual, and index it. Every page is chunked, embedded by Lemonade and saved in ChromaDB: 106 chunks in a few seconds.",
+      "speech": "We'll upload the Ryzen A I software documentation, an eighty-two page technical manual, and index it. Every page is chunked, embedded by Lemonade, and saved in Chroma D B. A hundred and six chunks, in a few seconds."
+    },
+    {
+      "id": "ask",
+      "text": "Let's ask a real question: what are the two NPU profiles, and when should I use each? Retrieval runs first, then the local model streams an answer built only from the excerpts it found.",
+      "speech": "Let's ask a real question. What are the two N P U profiles, and when should I use each? Retrieval runs first. Then the local model streams an answer, built only from the excerpts it found."
+    },
+    {
+      "id": "sources",
+      "text": "Open Sources to see exactly which excerpts were used: file, page, section and relevance score. Every answer can be checked against the manual.",
+      "speech": "Open Sources, to see exactly which excerpts were used: file, page, section, and relevance score. Every answer can be checked against the manual."
+    },
+    {
+      "id": "followup",
+      "text": "Follow-up questions work too. \"How do I switch to the latency one?\" doesn't name the topic, so the assistant rewrites it using the chat history before searching.",
+      "speech": "Follow-up questions work too. How do I switch to the latency one? doesn't name the topic, so the assistant rewrites it using the chat history, before searching."
+    },
+    {
+      "id": "spanish",
+      "text": "You're not limited to English. Set the answer language to Spanish and ask in Spanish. The question is translated to search the English manual, and the answer comes back in Spanish, still cited.",
+      "speech": "You're not limited to English. Set the answer language to Spanish, and ask in Spanish. The question is translated to search the English manual, and the answer comes back in Spanish, still cited."
+    },
+    {
+      "id": "cli",
+      "text": "Everything is also available from the command line: ingest folders, ask one-off questions, filter by document, or chat with follow-ups. Here's a question about testing the installation, limited to one PDF and streamed to the terminal with its sources.",
+      "speech": "Everything is also available from the command line: ingest folders, ask one-off questions, filter by document, or chat with follow-ups. Here's a question about testing the installation, limited to one PDF, and streamed to the terminal with its sources."
+    },
+    {
+      "id": "outro",
+      "text": "That's the whole loop: index your PDFs, ask in any language, and get cited answers, all running locally with Lemonade Server and ChromaDB. The README and the playbook show how to set it up on your own machine.",
+      "speech": "That's the whole loop. Index your PDFs, ask in any language, and get cited answers, all running locally with Lemonade Server and Chroma D B. The readme and the playbook show how to set it up on your own machine."
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "1": {
+    "class_type": "LemonadeImageGenerate",
+    "_meta": {"title": "Generate image (Lemonade)"},
+    "inputs": {
+      "prompt": "a lighthouse on a rocky coast at golden hour, dramatic clouds, photo",
+      "model": "SD-Turbo-GGUF",
+      "width": 512,
+      "height": 512,
+      "steps": 4,
+      "cfg_scale": 1.0,
+      "seed": 7,
+      "batch_size": 1
+    }
+  },
+  "2": {
+    "class_type": "LemonadeUpscale",
+    "_meta": {"title": "Upscale 4x (Lemonade)"},
+    "inputs": {"image": ["1", 0], "model": "RealESRGAN-x4plus", "upscale_factor": 0.0}
+  },
+  "3": {
+    "class_type": "SaveImage",
+    "_meta": {"title": "Save"},
+    "inputs": {"images": ["2", 0], "filename_prefix": "lemonade_upscaled"}
+  }
+}

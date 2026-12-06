@@ -1,0 +1,26 @@
+﻿{
+  "1": {
+    "class_type": "LoadImage",
+    "_meta": {"title": "Source image"},
+    "inputs": {"image": "bookshop.png"}
+  },
+  "2": {
+    "class_type": "LemonadeImageEdit",
+    "_meta": {"title": "Edit image (Lemonade)"},
+    "inputs": {
+      "image": ["1", 0],
+      "prompt": "turn this scene into a snowy winter night, snow falling, snow on the windows and street",
+      "model": "Flux-2-Klein-4B",
+      "width": 0,
+      "height": 0,
+      "steps": 0,
+      "cfg_scale": 0.0,
+      "seed": 42
+    }
+  },
+  "3": {
+    "class_type": "SaveImage",
+    "_meta": {"title": "Save"},
+    "inputs": {"images": ["2", 0], "filename_prefix": "lemonade_edit"}
+  }
+}

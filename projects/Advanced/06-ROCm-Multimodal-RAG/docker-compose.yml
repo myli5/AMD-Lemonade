@@ -1,0 +1,57 @@
+# Full stack on a Linux host (ROCm GPU passthrough needs /dev/kfd + /dev/dri).
+# Lemonade runs natively on the host (see README) and is reached via host.docker.internal.
+services:
+  qdrant:
+    image: qdrant/qdrant:latest
+    ports: ["6333:6333"]
+    volumes: [qdrant_storage:/qdrant/storage]
+    restart: unless-stopped
+
+  rocm-worker:
+    build:
+      context: ./rocm_worker
+      args:
+        BASE_IMAGE: ${ROCM_BASE_IMAGE:-rocm/pytorch:latest}
+    devices: [/dev/kfd, /dev/dri]
+    group_add: [video]
+    ipc: host
+    shm_size: 8g
+    security_opt: [seccomp=unconfined]
+    environment:
+      DATA_DIR: /data
+      HF_HOME: /models
+      WARMUP: ${WARMUP:-true}
+      # Only needed if your ROCm build lacks native gfx1151 kernels:
+      # HSA_OVERRIDE_GFX_VERSION: "11.5.1"
+    volumes:
+      - ./data:/data
+      - hf_cache:/models
+    ports: ["8765:8765"]
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    depends_on: [qdrant, rocm-worker]
+    environment:
+      DATA_DIR: /data
+      QDRANT_URL: http://qdrant:6333
+      ROCM_WORKER_URL: http://rocm-worker:8765
+      LEMONADE_BASE_URL: ${DOCKER_LEMONADE_BASE_URL:-http://host.docker.internal:13305/api/v1}
+      LEMONADE_MODEL: ${LEMONADE_MODEL:-Qwen3-4B-GGUF}
+      AGENT_MODE: ${AGENT_MODE:-tools}
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes: [./data:/data]
+    ports: ["8080:8080"]
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    depends_on: [backend]
+    environment:
+      BACKEND_URL: http://backend:8080
+    ports: ["8501:8501"]
+    restart: unless-stopped
+
+volumes:
+  qdrant_storage:
+  hf_cache:

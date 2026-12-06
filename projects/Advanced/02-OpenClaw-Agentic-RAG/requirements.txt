@@ -1,0 +1,12 @@
+langgraph>=1.2
+langchain-openai>=1.8
+langchain-core
+chromadb>=1.5
+networkx>=3.4
+numpy
+httpx
+fastapi
+uvicorn
+rich
+pillow
+matplotlib

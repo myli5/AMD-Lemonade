@@ -1,0 +1,9 @@
+numpy>=1.24
+matplotlib>=3.7
+pillow>=10
+pygments>=2.15
+# running the notebooks (tour.py)
+nbformat>=5.9
+nbclient>=0.10
+ipykernel>=6.29
+# also needs ffmpeg on PATH

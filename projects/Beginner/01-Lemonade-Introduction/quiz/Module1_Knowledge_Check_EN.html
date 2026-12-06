@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 1 Knowledge Check</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE everyday learning: a self-check deck after the Module 1 video
+   IDEA a stack of printed study cards with a lemon tally of what you know
+   PICTURE one large flip card, question on the front, answer on the back
+   COLOUR lemon #ffd400 band, ink #17160f, white card; cobalt #1240e0 for "got it", coral #e0402a for "review"
+   TYPE Outfit 700 for questions and answers, Inter for detail
+   LAYOUT yellow band with title, progress and lesson tally; card centred below with controls under it; phone stacks the same */
+:root{color-scheme:light dark;--bg:light-dark(#fffbe0,#13130f);--ink:light-dark(#17160f,#f3f1e6);--soft:light-dark(#5b5847,#b9b59f);--line:light-dark(#e4dfbf,#34332a);--card:light-dark(#ffffff,#1e1d17);--back:light-dark(#17160f,#fff3a6);--backInk:light-dark(#fff8d0,#17160f);--lemon:#ffd400;--lemonInk:#17160f;--ok:light-dark(#1240e0,#7d9bff);--bad:light-dark(#c2331f,#ff8a76)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,.qtxt,.atxt,.big{font-family:Outfit,Inter,system-ui,sans-serif;letter-spacing:-.02em}
+.band{padding:clamp(24px,4vw,44px) max(5vw,16px)}
+.top{background:var(--lemon);color:var(--lemonInk)}
+.wrap{max-width:1000px;margin:0 auto}
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 32px;align-items:end}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 8px;text-wrap:balance}
+.sub{margin:0;max-width:60ch}
+.score{text-align:right}
+.big{font-size:clamp(40px,6vw,64px);font-weight:700;line-height:1;white-space:nowrap}
+.big small{font-size:.45em;font-weight:600}
+.score p{margin:4px 0 0;font-size:14px}
+.tally{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px;margin-top:22px}
+.tally button{display:block;text-align:left;border:2px solid var(--lemonInk);border-radius:10px;padding:8px 6px 6px;background:#fff6b8;color:var(--lemonInk);min-height:44px;cursor:pointer;font:600 13px/1.2 Inter,sans-serif}
+.tally button.on{background:var(--lemonInk);color:var(--lemon)}
+.cells{display:flex;gap:4px;margin-top:6px}
+.cells i{flex:1;height:12px;border-radius:6px;border:1.5px solid currentColor;background:#fff}
+.cells i.cur{outline:2px solid currentColor;outline-offset:1px}
+.cells i.ok{background:#1240e0;border-color:#1240e0}
+.cells i.bad{background:#e0402a;border-color:#e0402a}
+button{font:600 15px/1 Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:22px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.stage{max-width:720px;margin:0 auto}
+.meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--soft);margin-bottom:10px}
+.scene{perspective:1600px}
+.card{display:grid;width:100%;min-height:340px;padding:0;border:0;border-radius:20px;background:none;cursor:pointer;transition:transform .5s cubic-bezier(.3,.7,.3,1);transform-style:preserve-3d;text-align:left;color:inherit;font:inherit}
+.card.flip{transform:rotateY(180deg)}
+.face{grid-area:1/1;display:flex;flex-direction:column;border-radius:20px;padding:clamp(22px,4vw,40px);backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 1px 0 var(--line),0 12px 28px -18px rgba(0,0,0,.35)}
+.front{background:var(--card);border:2px solid var(--ink)}
+.back{background:var(--back);color:var(--backInk);transform:rotateY(180deg)}
+.tag{font-size:14px;font-weight:600;display:flex;gap:8px;align-items:center}
+.tag i{width:28px;height:28px;border-radius:14px;background:var(--lemon);color:var(--lemonInk);display:grid;place-items:center;font-style:normal;font-size:13px}
+.qtxt{font-size:clamp(24px,3.6vw,34px);line-height:1.15;font-weight:700;margin:auto 0;padding:24px 0;text-wrap:balance}
+.atxt{font-size:clamp(22px,3.2vw,30px);line-height:1.2;font-weight:700;margin:18px 0 12px;text-wrap:balance}
+.det{margin:0 0 auto;font-size:16px;opacity:.9;max-width:60ch}
+.hint{font-size:14px;color:var(--soft)}
+.back .hint{color:inherit;opacity:.7;margin-top:16px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;overflow-wrap:anywhere}
+.ctrl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;margin-top:16px}
+.grade{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.grade .r{border-color:var(--bad);color:var(--bad)}
+.grade .k{border-color:var(--ok);background:var(--ok);color:#fff}
+.tools{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
+.tools button{font-size:14px;border-width:1.5px}
+.tools button.on{background:var(--ink);color:var(--bg)}
+.end{text-align:center;padding:12px 0 0;font-size:15px}
+.foot{color:var(--soft);font-size:14px;text-align:center;margin:24px auto 0;max-width:60ch}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media(max-width:760px){.tally{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:600px){.head{grid-template-columns:1fr}.score{text-align:left}.tally{grid-template-columns:repeat(3,minmax(0,1fr))}.card{min-height:300px}.ctrl{grid-template-columns:1fr 1fr}.grade{grid-column:1/-1;grid-row:1}}
+@media(prefers-reduced-motion:reduce){.card,.toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <h1>Module 1 knowledge check</h1>
+        <p class="sub">Introduction to AMD Lemonade Server: 18 cards, two per lesson. Answer in your head, flip the card, then mark whether you got it.</p>
+      </div>
+      <div class="score" aria-live="polite">
+        <div class="big" id="score">0<small> / 18</small></div>
+        <p id="scoreNote">cards known</p>
+      </div>
+    </div>
+    <nav class="tally" id="tally" aria-label="Filter by lesson"></nav>
+  </div>
+</header>
+<main class="band">
+  <div class="stage">
+    <div class="meta"><span id="pos"></span><span id="filt"></span></div>
+    <div class="scene"><button type="button" class="card" id="card" aria-live="polite"></button></div>
+    <div class="ctrl">
+      <button type="button" id="prev" aria-label="Previous card">← Prev</button>
+      <div class="grade" id="grade"></div>
+      <button type="button" id="next" aria-label="Next card">Next →</button>
+    </div>
+    <p class="end" id="end"></p>
+    <div class="tools">
+      <button type="button" id="shuffle">Shuffle</button>
+      <button type="button" id="review">Only cards to review</button>
+      <button type="button" id="reset">Start over</button>
+      <button type="button" id="copy">Copy all cards</button>
+    </div>
+    <p class="foot">Keys: Space flips the card, ← → move between cards, 1 marks "Review again", 2 marks "Got it". Cards are taken from the Module 1 narration. The lesson 6 chip specs and the lesson 7 hybrid split are general AMD material.</p>
+  </div>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const L=["Introduction to AMD Lemonade Server","Local vs. cloud-based inference","Lemonade architecture and components","The Lemonade Server REST API","Supported AMD hardware platforms","AMD Ryzen AI architecture","CPU, integrated GPU and NPU roles","Operating systems and software requirements","Installation and configuration"];
+const C=[
+[1,"What is Lemonade Server?","An open-source local AI server that runs models on your own computer.","Apache 2.0 licensed and sponsored by AMD. It gives you the same capabilities as cloud APIs, free and private, using your CPU, GPU and, where available, NPU."],
+[1,"Name the four engines Lemonade manages for language models, NPUs, speech and images.","llama.cpp, FastFlowLM, whisper.cpp and stable-diffusion.cpp.","llama.cpp runs language models, FastFlowLM targets the NPU, whisper.cpp does speech to text and stable-diffusion.cpp generates images, so you don't set each one up by hand."],
+[2,"Roughly how much memory do an 8B model's weights need at 16-bit, 8-bit and 4-bit?","About 16 GB, 8 GB and 4 GB.","Rule of thumb: parameters × bytes per weight, plus extra for the context (the KV cache). At 4-bit an 8B model fits comfortably on a modern laptop."],
+[2,"How do you switch an app from a cloud API to Lemonade?","Change its base URL.","Lemonade speaks the same API dialects as cloud services (OpenAI, Anthropic and Ollama style), so many tools need little more than a change of address."],
+[3,"What is lemond, and what does it do?","The Lemonade server daemon, written in C++.","It exposes the REST API, tracks which models are downloaded and loaded, and manages the inference backends. The command-line tool is called lemonade."],
+[3,"Define model, recipe and backend.","Model = the weights. Recipe = which engine runs them. Backend = that engine's flavor for your hardware.","Example: Qwen3-0.6B-GGUF (model) runs with llamacpp (recipe) on Vulkan, ROCm or CPU (backend). flm is the recipe for FastFlowLM on the NPU."],
+[4,"What is Lemonade's default base URL?","localhost, port 13305, under /api/v1.","The shorter /v1 prefix works too. The endpoints split into OpenAI-compatible ones (chat, completions, embeddings, audio, images, models) and Lemonade-specific ones (pull, load, unload, delete, health, stats, system info)."],
+[4,"What must you do before exposing the server beyond localhost?","Set the LEMONADE_API_KEY environment variable.","Clients must then send that key as a bearer token in the Authorization header. Out of the box the server listens only on localhost."],
+[5,"Your Radeon GPU isn't on the ROCm support list. How can llama.cpp still use it?","Through the Vulkan backend.","Vulkan runs on most AMD graphics hardware. ROCm is tuned for listed architectures such as Strix Halo, RDNA 4 and RDNA 3. Any x86-64 CPU is the fallback."],
+[5,"Why is Ryzen AI Max well suited to 70B-parameter models?","Up to 128 GB of unified memory, much of which the GPU can use.","Memory capacity usually decides which models you can run, and this pool holds models that don't fit on most discrete cards."],
+[6,"What are the three compute engines in a Ryzen AI processor?","A Zen 5 CPU, an RDNA 3.5 integrated Radeon GPU, and an XDNA 2 NPU.","The NPU delivers around fifty TOPS (trillions of operations per second) at very low power."],
+[6,"Why does unified memory help AI workloads?","All engines share the same memory, so data isn't copied across a slow bus.","Every engine can reach the model weights directly through a common memory controller."],
+[7,"What are the two phases of LLM generation, and what limits each?","Prefill is compute-bound; decode is memory-bandwidth-bound.","Prefill reads the whole prompt in parallel and sets time to first token. Decode makes one token at a time and sets tokens per second."],
+[7,"How does AMD's hybrid execution mode split the work?","The NPU does prefill; the integrated GPU does decode.","Each phase goes to the engine that suits it best. Model names ending in -Hybrid, such as Llama-3.1-8B-Instruct-Hybrid, are prepared for this mode."],
+[8,"Which engines are platform-specific?","Ryzen AI LLM and NPU whisper.cpp are Windows only; vLLM with ROCm is Linux only.","llama.cpp (Vulkan, ROCm, CPU), FastFlowLM on the NPU and image generation work on both Windows and Linux. macOS uses Metal builds."],
+[8,"Do you need Python to run Lemonade Server?","No. The server is a native application.","Your client applications can be written in any language. You do need up-to-date AMD graphics and NPU drivers, enough memory and disk space, and internet for the first downloads."],
+[9,"Which commands list, download, chat with and load a model?","lemonade list, lemonade pull, lemonade run and lemonade load.","run loads the model and opens the chat; load takes options such as a larger context size. Check the server with lemonade status or the health endpoint."],
+[9,"Name three ways to configure Lemonade.","lemonade config set, the config.json file, or environment variables.","Key settings: port (13305), host (localhost), ctx_size (-1 = automatic), max_loaded_models, llamacpp.backend and global_timeout. Env vars include LEMONADE_HOST, LEMONADE_PORT and LEMONADE_API_KEY."]
+];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const code=s=>esc(s).replace(/(lemonade (?:list|pull|run|load|status|config set)|\blemond\b|ctx_size|max_loaded_models|llamacpp\.backend|global_timeout|config\.json|LEMONADE_\w+|\/api\/v1|\/v1\b)/g,"<code>$1</code>");
+let S={mark:{},order:C.map((c,i)=>i),pos:0,lesson:0,onlyReview:false,flip:false};
+const save=()=>{try{localStorage.setItem("m1cards",JSON.stringify(S))}catch(e){}};
+const deck=()=>S.order.filter(i=>(!S.lesson||C[i][0]===S.lesson)&&(!S.onlyReview||S.mark[i]!=="ok"));
+function render(){
+  const d=deck();
+  if(S.pos>=d.length)S.pos=Math.max(0,d.length-1);
+  const i=d[S.pos],card=$("card");
+  card.classList.toggle("flip",S.flip&&i!==undefined);
+  if(i===undefined){
+    card.innerHTML=`<div class="face front"><p class="qtxt">Nothing left to review here.</p><p class="hint">Turn off "Only cards to review" or pick another lesson.</p></div>`;
+  }else{
+    const c=C[i];
+    card.innerHTML=`<div class="face front" aria-hidden="${S.flip}"><span class="tag"><i>${c[0]}</i>Lesson ${c[0]} · ${esc(L[c[0]-1])}</span><p class="qtxt">${code(c[1])}</p><span class="hint">Tap the card or press Space to reveal the answer</span></div><div class="face back" aria-hidden="${!S.flip}"><span class="tag"><i>${c[0]}</i>Answer</span><p class="atxt">${code(c[2])}</p><p class="det">${code(c[3])}</p><span class="hint">Tap to see the question again</span></div>`;
+  }
+  card.setAttribute("aria-label",i===undefined?"No card":S.flip?"Answer side. Activate to flip back":"Question side. Activate to reveal the answer");
+  $("pos").textContent=d.length?`Card ${S.pos+1} of ${d.length}`:"0 cards";
+  $("filt").textContent=(S.lesson?`Lesson ${S.lesson} only`:"All lessons")+(S.onlyReview?" · to review":"");
+  $("prev").disabled=S.pos<=0;$("next").disabled=S.pos>=d.length-1;
+  const m=i===undefined?null:S.mark[i];
+  $("grade").innerHTML=i===undefined?"":S.flip?`<button type="button" class="r" data-g="bad">Review again</button><button type="button" class="k" data-g="ok">Got it</button>`:`<button type="button" data-g="flip">Show answer</button>`+(m?`<span class="hint" style="align-self:center">Marked: ${m==="ok"?"got it":"review"}</span>`:"");
+  const known=C.filter((c,j)=>S.mark[j]==="ok").length,seen=Object.keys(S.mark).length;
+  $("score").innerHTML=`${known}<small> / ${C.length}</small>`;
+  $("scoreNote").textContent=`cards known · ${seen-known} to review`;
+  $("tally").innerHTML=L.map((n,li)=>`<button type="button" class="${S.lesson===li+1?"on":""}" data-l="${li+1}" title="${esc(n)}" aria-pressed="${S.lesson===li+1}">Lesson ${li+1}<span class="cells">${C.map((c,j)=>[c,j]).filter(([c])=>c[0]===li+1).map(([c,j])=>`<i class="${S.mark[j]||""}${j===i?" cur":""}"></i>`).join("")}</span></button>`).join("");
+  $("review").classList.toggle("on",S.onlyReview);
+  $("end").textContent=seen===C.length?(known===C.length?"All 18 known. You're ready for Module 2.":`Deck done: ${known} known, ${seen-known} to review. Turn on "Only cards to review" to go again.`):"";
+  save();
+}
+const go=n=>{const d=deck();S.pos=Math.min(Math.max(0,S.pos+n),Math.max(0,d.length-1));S.flip=false;render()};
+const flip=()=>{if(deck().length){S.flip=!S.flip;render()}};
+const grade=g=>{const d=deck(),i=d[S.pos];if(i===undefined)return;S.mark[i]=g;S.flip=false;const len=deck().length;if(S.onlyReview&&g==="ok"){render()}else if(S.pos<len-1){S.pos++;render()}else render()};
+$("card").addEventListener("click",flip);
+$("prev").addEventListener("click",()=>go(-1));
+$("next").addEventListener("click",()=>go(1));
+$("grade").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;b.dataset.g==="flip"?flip():grade(b.dataset.g)});
+$("tally").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const l=+b.dataset.l;S.lesson=S.lesson===l?0:l;S.pos=0;S.flip=false;render()});
+$("shuffle").addEventListener("click",()=>{const o=S.order;for(let k=o.length-1;k>0;k--){const r=Math.floor(Math.random()*(k+1));[o[k],o[r]]=[o[r],o[k]]}S.pos=0;S.flip=false;render();toast("Deck shuffled")});
+$("review").addEventListener("click",()=>{S.onlyReview=!S.onlyReview;S.pos=0;S.flip=false;render()});
+$("reset").addEventListener("click",()=>{S={mark:{},order:C.map((c,i)=>i),pos:0,lesson:0,onlyReview:false,flip:false};render()});
+document.addEventListener("keydown",e=>{
+  if(e.target.closest("input,textarea,select")||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key===" "&&e.target.closest("button"))return;
+  if(e.key===" "){e.preventDefault();flip()}
+  else if(e.key==="ArrowLeft")go(-1);
+  else if(e.key==="ArrowRight")go(1);
+  else if(e.key==="1"&&S.flip)grade("bad");
+  else if(e.key==="2"&&S.flip)grade("ok");
+});
+function toast(t){const el=$("toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),1800)}
+$("copy").addEventListener("click",async()=>{
+  const txt="Module 1 knowledge check: quiz cards\n\n"+C.map((c,i)=>`${i+1}. (Lesson ${c[0]}) Q: ${c[1]}\n   A: ${c[2]}\n   ${c[3]}`).join("\n\n");
+  try{await navigator.clipboard.writeText(txt);toast("All 18 cards copied")}catch(e){toast("Copy was blocked by the browser")}
+});
+const boot=d=>{
+  let s=d&&d.S;
+  if(!s){try{s=JSON.parse(localStorage.getItem("m1cards")||"null")}catch(e){s=null}}
+  if(s&&Array.isArray(s.order)&&s.order.length===C.length)S=Object.assign(S,s,{flip:false});
+  render();
+};
+window.claude?.hot?.snapshot?.(()=>({S}));
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

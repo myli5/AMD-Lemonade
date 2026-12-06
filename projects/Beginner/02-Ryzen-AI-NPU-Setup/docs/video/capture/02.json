@@ -1,0 +1,11 @@
+{
+  "id": "02",
+  "kind": "command",
+  "title": "Check Python and CMake",
+  "command": "python --version\ncmake --version | Select-Object -First 1\nGet-Command python, cmake | Select-Object Name, Source | Format-Table -AutoSize | Out-String -Width 200",
+  "output": "Python 3.12.10\ncmake version 4.4.4\n\nName       Source                                                                                                                                             \n----       ------                                                                                                                                             \npython.exe C:\\Users\\dev00\\AppData\\Local\\Programs\\Python\\Python312\\python.exe                                                                                  \ncmake.exe  C:\\Users\\dev00\\AppData\\Local\\Microsoft\\WinGet\\Packages\\Kitware.CMake_Microsoft.Winget.Source_8wekyb3d8bbwe\\cmake-4.4.4-windows-x86_64\\bin\\cmake.exe",
+  "exit_code": 0,
+  "seconds": 0.3,
+  "captured": "2026-12-04T08:58:03",
+  "script": "02-check-prereqs.ps1"
+}

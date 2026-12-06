@@ -1,0 +1,75 @@
+# Hybrid NPU + iGPU AI pipeline: default configuration.
+# Paths are relative to the project root unless absolute.
+
+[pipeline]
+images = ["assets/images"]        # files or folders (jpg/png/bmp/webp)
+results_dir = "results"
+# strict = true: a stage that cannot run on its intended device fails the run
+# instead of falling back (e.g. NPU stage silently running on the CPU).
+strict = false
+
+[telemetry]
+interval_ms = 200
+idle_baseline_s = 2.0             # sampled before the run; used for "energy above idle"
+# Processes whose memory is reported as the LLM server (matched on process name).
+llm_server_process_names = ["lemonade", "llama-server", "lemonade-server", "LemonadeServer"]
+
+# ---------------------------------------------------------------------------
+# Stage 1: vision classification on the Ryzen AI NPU (Vitis AI EP)
+# ---------------------------------------------------------------------------
+[npu]
+enabled = true
+model = "models/resnet50-v1-12.onnx"
+labels = "models/synset.txt"
+providers = ["VitisAIExecutionProvider"]
+fallback_providers = ["CPUExecutionProvider"]   # used only when strict = false
+warmup = 3
+iterations = 20                                   # timed runs per image
+top_k = 5
+# Python interpreter that hosts this stage. "auto" = this process if its onnxruntime has the
+# Vitis AI EP, otherwise the venv the Ryzen AI installer created
+# (C:\Program Files\RyzenAI\ryzen-ai-<ver>\Scripts\python.exe). "" = always this process.
+python = "auto"
+
+# Passed straight to VitisAIExecutionProvider. On XDNA 2 (Strix / Strix Halo /
+# Krackan) Ryzen AI 1.5+ compiles FP32 models to BF16 automatically. For INT8 (Quark)
+# models on older releases set config_file to <RyzenAI>/voe-4.0-win_amd64/vaip_config.json;
+# leaving it empty lets the pipeline auto-detect it from RYZEN_AI_INSTALLATION_PATH.
+[npu.provider_options]
+cache_dir = "cache/vitisai"
+cache_key = "resnet50_npu"
+enable_cache_file_io_in_mem = "0"   # write the compiled model to cache_dir (reused next run)
+
+# ---------------------------------------------------------------------------
+# Stage 2: iGPU workload (DirectML EP): batched cross-check + throughput run
+# ---------------------------------------------------------------------------
+[igpu]
+enabled = true
+model = "models/resnet50-v1-12.onnx"
+labels = "models/synset.txt"
+providers = ["DmlExecutionProvider"]
+fallback_providers = ["CPUExecutionProvider"]
+warmup = 3
+iterations = 20                                   # timed batched runs
+batch_size = 8                                    # images are tiled to fill the batch
+top_k = 5
+# The Ryzen AI conda env ships its own onnxruntime build; if `hybrid-ai devices` shows
+# no DmlExecutionProvider there, point this at an env with onnxruntime-directml.
+python = ""
+
+[igpu.provider_options]
+device_id = 0
+
+# ---------------------------------------------------------------------------
+# Stage 3: local LLM served by Lemonade (OpenAI-compatible API)
+# ---------------------------------------------------------------------------
+[llm]
+enabled = true
+base_url = "auto"                # "auto" finds a running Lemonade (ports 13305 / 8000), or give a URL
+model = ""                       # empty = a loaded chat LLM, else the smallest downloaded non-reasoning chat model
+max_tokens = 256
+temperature = 0.2
+timeout_s = 300
+system_prompt = """You are the reasoning stage of an on-device vision pipeline. \
+You receive image classification results from an NPU model and a cross-check \
+from an iGPU model. Be concise and factual."""

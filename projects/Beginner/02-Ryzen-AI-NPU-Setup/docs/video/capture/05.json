@@ -1,0 +1,7 @@
+{
+  "id": "05",
+  "kind": "note",
+  "title": "Run the installer (admin)",
+  "text": "From an Administrator terminal (or approve the UAC prompt):\n\nmsiexec /i \"$env:USERPROFILE\\Downloads\\ryzenai-1.9.0\\extracted\\ryzen-ai-1.9.0.msi\" /l*v \"$env:USERPROFILE\\Downloads\\ryzenai-1.9.0\\install.log\"\n\nAccept the license and keep the default location C:\\Program Files\\RyzenAI\\. The installer also builds a Python 3.12 virtual environment in C:\\Program Files\\RyzenAI\\ryzen-ai-1.9.0. Result in install.log: \"Installation completed successfully\", status 0.",
+  "captured": "2026-12-04T09:03:38"
+}

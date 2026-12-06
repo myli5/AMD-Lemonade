@@ -1,0 +1,91 @@
+{
+  "title": "Ryzen AI NPU setup for the Hybrid NPU + iGPU AI Pipeline",
+  "output_name": "ryzen-ai-npu-setup",
+  "footer": "Ryzen AI Software 1.9.0 · Windows 11 · Ryzen AI Max+ 395 (Strix Halo) · commands and outputs captured from a real run",
+  "scenes": [
+    {
+      "kind": "title",
+      "title": "Ryzen AI NPU setup, start to finish",
+      "subtitle": "Hybrid NPU + iGPU AI pipeline · Ryzen AI Software 1.9.0",
+      "lines": [
+        "1  Check the system and NPU driver      5  Run the installer",
+        "2  Check prerequisites                  6  Verify the NPU with quicktest",
+        "3  Download Ryzen AI Software           7  Set up the pipeline project",
+        "4  Verify the installer                 8  Run the hybrid pipeline and read the report"
+      ],
+      "narration": "This video walks through setting up the Ryzen AI NPU for the hybrid NPU and iGPU AI pipeline, from a machine with no Ryzen AI Software to a pipeline that runs vision on the NPU, batch work on the integrated GPU, and reasoning on a local LLM. Every command and every output you will see was captured from a real run on a Ryzen AI Max plus 395 laptop."
+    },
+    {
+      "kind": "terminal", "step": 1, "capture": "01",
+      "title": "Check Windows build and the NPU",
+      "narration": "Step one. Ryzen AI Software 1.9 needs Windows 11 build 26100 or newer. This machine is on build 26300. The xrt-smi tool that ships with the NPU driver confirms the device: an NPU Strix Halo, driver 32.0.203.311, with firmware 1.0.21.44. If xrt-smi is missing, install the NPU driver from AMD first."
+    },
+    {
+      "kind": "terminal", "step": 2, "capture": "02",
+      "title": "Check Python and CMake",
+      "narration": "Step two, prerequisites. The installer needs Python with venv support and CMake 3.26 or newer on the PATH. Python 3.12 was already installed. CMake was not, so it was installed per user with winget, which needs no administrator rights. Version 4.4.4 is now on the PATH."
+    },
+    {
+      "kind": "note", "step": 3, "capture": "03",
+      "title": "Download Ryzen AI Software 1.9.0",
+      "narration": "Step three. Download the Ryzen AI Software 1.9.0 installer. It is a public download from download dot AMD dot com, about 6.6 gigabytes, and no login is required."
+    },
+    {
+      "kind": "terminal", "step": 4, "capture": "04", "output_exclude": "SHA256",
+      "title": "Extract and verify the installer",
+      "narration": "Step four. Extract the zip and verify it before running anything with administrator rights. It contains one MSI and twenty cabinet files. The MSI carries a valid Authenticode signature from Advanced Micro Devices."
+    },
+    {
+      "kind": "note", "step": 5, "capture": "05",
+      "title": "Run the installer (admin)",
+      "narration": "Step five. Run the MSI from an administrator terminal, or approve the User Account Control prompt. Accept the license and keep the default location. Writing a verbose log with slash L star V makes troubleshooting much easier."
+    },
+    {
+      "kind": "images", "step": 5,
+      "title": "Installer progress and completion",
+      "images": ["capture/shots/wizard-06.png", "capture/shots/wizard-19.png"],
+      "narration": "The installer copies the runtime and builds its own Python 3.12 virtual environment in Program Files, under ryzen dash ai dash 1.9.0. When it finishes, the log reports installation completed successfully, with status zero."
+    },
+    {
+      "kind": "terminal", "step": 6, "capture": "06",
+      "title": "Verify the NPU with AMD quicktest",
+      "output_filter": "Python|Load ONNX Model Success|No\\. of Operators|\\]\\s+NPU|VITIS_EP_CPU|No\\. of Subgraphs|Actually running|Test Finished",
+      "narration": "Step six. Set the RYZEN AI INSTALLATION PATH variable, then run AMD's quicktest with the installer's Python. The Vitis AI execution provider compiles a small ResNet model: 398 of its 400 operators are placed on the NPU, the log says actually running on NPU, and the test finishes. The NPU stack works."
+    },
+    {
+      "kind": "terminal", "step": 7, "capture": "07",
+      "title": "Set up the pipeline project",
+      "output_exclude": "^\\s*have\\s|Downloading models|Telemetry|process_memory|igpu_utilization|package_power|Adapters|npu=0x|igpu=0x|Power now",
+      "narration": "Step seven, the pipeline project. Its own virtual environment hosts the orchestrator and the DirectML iGPU stage. The installer's environment in Program Files is read only for normal users, so instead of installing into it, the NPU stage runs as a worker process with the Ryzen AI Python. With python set to auto, the pipeline finds it on its own. The devices command confirms it: onnxruntime 1.30 with the Vitis AI execution provider for the NPU stage, DirectML for the iGPU, and a Lemonade server with local chat models."
+    },
+    {
+      "kind": "terminal", "step": 8, "capture": "08",
+      "title": "Run the hybrid pipeline (strict)",
+      "output_lines": [0, 24],
+      "narration": "Step eight, the full run, in strict mode, so any stage that is not on its intended device fails the run. All three stages pass. Vision runs on the NPU through the Vitis AI execution provider at 6.06 milliseconds per image at the median, 165 images per second. The batched cross-check runs on the iGPU through DirectML at 553 images per second. The LLM, Bonsai 8B served by Lemonade with llama dot cpp on the iGPU, starts answering in 392 milliseconds and generates 48 tokens per second. While it infers, the NPU stage keeps the NPU about 81 percent busy, with the SoC package near 24 watts, against about 64 watts for the iGPU batch stage. The platform power meter was not reporting during this run, so energy comes from the SoC package meter, and the table says so."
+    },
+    {
+      "kind": "terminal", "step": 8, "capture": "08",
+      "title": "Device cross-check and LLM reasoning",
+      "output_lines": [24, 49],
+      "narration": "The iGPU runs the same ResNet-50 in full FP32 as a cross-check. Its top-1 answers match the NPU on all three images. The probabilities differ by a point or two, which is expected because the NPU runs a compiled, reduced-precision version of the model. The LLM then summarises the results. Notice it calls 52.9 percent high confidence. That is a small model\u0027s judgement, which is why the measured numbers are always shown next to it. Finally, the Vitis AI cache shows all 122 graph nodes placed on the NPU, and with the compiled model cached, the NPU session now starts in 0.7 seconds."
+    },
+    {
+      "kind": "images", "step": 8,
+      "title": "The HTML report",
+      "images": ["capture/shots/report-top.png", "capture/shots/report-charts.png"],
+      "narration": "Each run also writes a JSON file and a self-contained HTML report. It shows the execution pipeline with the provider each stage actually used, the headline numbers, and time series for NPU and iGPU utilisation, power, and memory, with each stage shaded. You can see the NPU busy only during the vision stage, and the iGPU during the batch stage and the LLM."
+    },
+    {
+      "kind": "title",
+      "title": "Reproduce it",
+      "subtitle": "Every step is a script in docs/video/steps",
+      "lines": [
+        "First NPU run compiles the model (about 7.5 minutes here), then it is cached in cache/vitisai.",
+        "Use --strict so a stage that is not on its intended device fails the run.",
+        "Regenerate this video: python docs/video/render.py"
+      ],
+      "narration": "To reproduce this, every step is a PowerShell script in docs slash video slash steps. Expect the first NPU run to spend several minutes compiling the model. After that it is cached and the session starts in under a second. Always use strict mode when you benchmark, so a silent CPU fallback can never be mistaken for NPU results. Thanks for watching."
+    }
+  ]
+}

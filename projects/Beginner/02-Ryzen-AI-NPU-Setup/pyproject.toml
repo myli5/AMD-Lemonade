@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hybrid-ai-pipeline"
+version = "0.1.0"
+description = "Heterogeneous AI pipeline on AMD Ryzen AI: NPU vision (Vitis AI EP) -> iGPU (DirectML) -> local LLM (Lemonade), with latency/memory/power telemetry."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+# onnxruntime is deliberately NOT a hard dependency: the Ryzen AI Software conda
+# environment ships its own onnxruntime build with the Vitis AI EP, and pip-installing
+# a second onnxruntime on top of it breaks that environment. Pick an extra instead.
+dependencies = [
+    "numpy>=1.24",
+    "pillow>=10.0",
+    "psutil>=5.9",
+    "rich>=13.0",
+]
+
+[project.optional-dependencies]
+directml = ["onnxruntime-directml>=1.18"]
+cpu = ["onnxruntime>=1.18"]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+hybrid-ai = "hybrid_pipeline.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["hybrid_pipeline*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

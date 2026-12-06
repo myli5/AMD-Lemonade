@@ -1,0 +1,7 @@
+{
+  "id": "03",
+  "kind": "note",
+  "title": "Download Ryzen AI Software 1.9.0",
+  "text": "Download the installer zip from download.amd.com/opendownload/RyzenAI/1.9.0/ryzen-ai-1.9.0-msi.zip (about 6.6 GB, public download, no login). CMake was missing, so it was installed per-user with: winget install --id Kitware.CMake --scope user",
+  "captured": "2026-12-04T07:39:36"
+}

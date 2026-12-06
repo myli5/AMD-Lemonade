@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+models/
+cache/
+results/
+assets/images/
+*.part
+docs/video/out/work/

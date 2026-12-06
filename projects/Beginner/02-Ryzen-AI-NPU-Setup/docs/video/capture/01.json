@@ -1,0 +1,11 @@
+{
+  "id": "01",
+  "kind": "command",
+  "title": "Check Windows build and the NPU",
+  "command": "(Get-CimInstance Win32_OperatingSystem | Select-Object Caption, BuildNumber | Format-List | Out-String).Trim()\n& C:\\Windows\\System32\\AMD\\xrt-smi.exe examine | Select-String -Pattern 'Release|NPU Driver|NPU Firmware|NPU Strix|NPU Phoenix|NPU Krackan|BDF'",
+  "output": "Caption     : Microsoft Windows 11 Home\nBuildNumber : 26300\n\n  Release              : 26300\n  NPU Driver Version   : 32.0.203.311\n  NPU Firmware Version : 1.0.21.44\n|BDF             |Name            |\n|[00c5:00:01.1]  |NPU Strix Halo  |",
+  "exit_code": 0,
+  "seconds": 0.9,
+  "captured": "2026-12-04T08:58:03",
+  "script": "01-check-system.ps1"
+}

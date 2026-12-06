@@ -1,0 +1,11 @@
+{
+  "id": "04",
+  "kind": "command",
+  "title": "Extract and verify the installer",
+  "command": "$d = \"$env:USERPROFILE\\Downloads\\ryzenai-1.9.0\"\nExpand-Archive \"$d\\ryzen-ai-1.9.0-msi.zip\" \"$d\\extracted\" -Force\nGet-ChildItem \"$d\\extracted\" -Filter *.msi | Select-Object Name, Length | Format-Table | Out-String\n'{0} cab files' -f (Get-ChildItem \"$d\\extracted\" -Filter *.cab).Count\n$s = Get-AuthenticodeSignature \"$d\\extracted\\ryzen-ai-1.9.0.msi\"\n'Signature: {0}   Signer: {1}' -f $s.Status, ($s.SignerCertificate.Subject -split ',')[0]",
+  "output": "\nName                Length\n----                ------\nryzen-ai-1.9.0.msi 1216512\n\n\n\n20 cab files\nSignature: Valid   Signer: CN=\"AMD (Advanced Micro Devices",
+  "exit_code": 0,
+  "seconds": 29.3,
+  "captured": "2026-12-04T07:40:05",
+  "script": "04-verify-installer.ps1"
+}

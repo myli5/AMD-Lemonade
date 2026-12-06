@@ -1,0 +1,52 @@
+# Intelligent Model Router configuration.
+# Every value can be overridden with an environment variable (see README).
+
+lemonade:
+  base_url: http://localhost:13305/api/v1  # Lemonade Server OpenAI-compatible endpoint (older versions: port 8000)
+  api_key: lemonade                        # Lemonade ignores it, but OpenAI clients require one
+  timeout_seconds: 300
+
+# Tiers are ordered from cheapest/fastest to most capable.
+# `models` is a preference list: the first one that Lemonade reports as available is used,
+# and the rest are fallbacks if a request to it fails.
+tiers:
+  simple:
+    description: Greetings, short factual lookups, rewording, one-line answers
+    models: [Qwen3-0.6B-GGUF, Llama-3.2-1B-Instruct-GGUF]
+    max_score: 0.30
+  medium:
+    description: Explanations, summaries, short code snippets, everyday tasks
+    models: [Qwen3-4B-GGUF, Llama-3.2-3B-Instruct-GGUF]
+    max_score: 0.60
+  complex:
+    description: Multi-step reasoning, math, debugging, system design, long context
+    models: [Qwen3-8B-GGUF, Bonsai-8B-gguf, Qwen3-4B-GGUF]
+    max_score: 1.00
+
+# Default request parameters per model, merged into every request sent to that model
+# (values the client sends take precedence). Qwen3 "thinks" before answering by default, which
+# can use up a small max_tokens budget and return an empty answer; switch it off where speed matters.
+model_options:
+  Qwen3-0.6B-GGUF:
+    chat_template_kwargs: {enable_thinking: false}
+  Qwen3-4B-GGUF:
+    chat_template_kwargs: {enable_thinking: false}
+  # Qwen3-8B-GGUF keeps thinking on: the complex tier benefits from it.
+
+classifier:
+  # heuristic: fast rule-based scoring only
+  # llm:       ask the simple-tier model to grade every request
+  # hybrid:    heuristic, but ask the LLM when the score lands near a tier boundary
+  mode: hybrid
+  ambiguity_margin: 0.06
+  llm_timeout_seconds: 10
+  # Which model grades borderline requests (first installed one is used; if none, the cheapest
+  # tier's model). In testing, Qwen3-0.6B answered "simple" for everything; Qwen3-4B judged well.
+  grader_models: [Qwen3-4B-GGUF]
+
+routing:
+  # If every model in a tier fails, try the next tier up (then down) before giving up.
+  fallback_across_tiers: true
+  # Only route to models Lemonade lists in /models. Set false to try configured names blindly.
+  check_availability: true
+  model_cache_seconds: 30

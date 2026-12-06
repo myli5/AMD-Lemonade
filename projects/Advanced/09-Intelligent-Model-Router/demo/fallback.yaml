@@ -1,0 +1,20 @@
+# Demo config: the medium tier's first choice doesn't exist, so the router must fall back.
+lemonade:
+  base_url: http://localhost:13305/api/v1
+tiers:
+  simple:
+    models: [Qwen3-0.6B-GGUF]
+    max_score: 0.30
+  medium:
+    models: [Not-A-Real-Model, Qwen3-4B-GGUF]
+    max_score: 0.60
+  complex:
+    models: [Bonsai-8B-gguf]
+    max_score: 1.00
+model_options:
+  Qwen3-0.6B-GGUF: {chat_template_kwargs: {enable_thinking: false}}
+  Qwen3-4B-GGUF: {chat_template_kwargs: {enable_thinking: false}}
+classifier:
+  mode: heuristic
+routing:
+  check_availability: false   # try configured names even if Lemonade doesn't list them

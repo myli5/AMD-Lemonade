@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+router.log
+router.pid
+demo/output/tts/
+demo/output/*.log

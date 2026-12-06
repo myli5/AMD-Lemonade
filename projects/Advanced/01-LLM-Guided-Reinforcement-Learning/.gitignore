@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+runs/
+mlruns/
+mlartifacts/
+mlflow.db
+demo/.video_cache/
+demo/preview/

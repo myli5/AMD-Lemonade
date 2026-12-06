@@ -1,0 +1,11 @@
+customer_id,name,country,signup_date,segment
+1,Asha Kumar,IN,2024-01-14,retail
+2,Ben Ortiz,US,2024-02-03,enterprise
+3,Chen Wei,SG,2024-02-20,retail
+4,Dana Fischer,DE,2024-03-11,smb
+5,Elif Yilmaz,TR,2024-04-02,retail
+6,Farah Haddad,AE,2024-04-28,enterprise
+7,Gopal Rao,IN,2024-05-16,smb
+8,Hana Sato,JP,2024-06-01,retail
+9,Ivan Petrov,,2024-06-19,smb
+10,Julia Costa,BR,2024-07-07,enterprise

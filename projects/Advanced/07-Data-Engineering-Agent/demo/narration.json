@@ -1,0 +1,28 @@
+[
+ {"id": "intro", "title": "Demo",
+  "text": "This demo shows a data engineering agent that runs completely on your own machine. A local language model, served by Lemonade, plans the work. Python and SQL do it, on DuckDB or PostgreSQL. And every tool is also available over the Model Context Protocol. In the next few minutes it will connect to data, write SQL from plain English, inspect metadata, check data quality, and build an ETL workflow."},
+
+ {"id": "connect", "feature": "connect", "title": "Connect to DuckDB or PostgreSQL", "scenes": ["connect"],
+  "text": "First, connect to data. With the DuckDB engine, the agent loads the orders and customers CSV files as views in an in-memory database. Now switch the engine flag to postgres and pass a connection string. Here that's a real PostgreSQL 16 server. The same files are copied into real Postgres tables. It's the same agent and the same tools, just a different database."},
+
+ {"id": "metadata", "feature": "metadata", "title": "Inspect schemas and metadata", "scenes": ["metadata"],
+  "text": "Next, schemas and metadata. I ask what the orders table looks like and which columns have missing values. The agent calls its get metadata tool. That returns each column's type, its null count, its distinct values and its minimum and maximum, plus a few sample rows. From that it finds the problem: one order has no unit price."},
+
+ {"id": "nl2sql", "feature": "nl2sql", "title": "Generate SQL from natural language", "scenes": ["nl2sql"],
+  "text": "Now plain English to SQL. I ask for revenue from shipped orders by customer segment. The agent checks both schemas, writes a join with the shipped filter and a group by, runs the query to make sure it works, and then answers. Enterprise customers bring in most of the revenue."},
+
+ {"id": "nl2sql_pg", "feature": "nl2sql", "title": "Generate SQL from natural language · PostgreSQL", "scenes": ["nl2sql_pg"],
+  "text": "The same works on PostgreSQL. Which country bought the most laptops, counting shipped orders only? The agent writes PostgreSQL SQL, runs it on the server, and reports the result: the United Arab Emirates, with ten units."},
+
+ {"id": "quality", "feature": "quality", "title": "Validate data quality", "scenes": ["quality"],
+  "text": "Next, data quality. I describe the rules in plain English: unique order IDs, no missing prices, quantities in range, valid status values, and every customer ID must exist in the customers table. The agent turns them into five rule checks and runs them. Two fail: one order has no price, and one order points to a customer who doesn't exist. These are exactly the problems planted in the sample data."},
+
+ {"id": "etl", "feature": "etl", "title": "Build ETL workflows", "scenes": ["etl"],
+  "text": "Now an ETL workflow. I describe three stages: stage the shipped orders that have a price, enrich them with customer data, and add up revenue by country. Because this creates tables and writes files, the agent asks for approval first. Its first drafts guess column names that don't exist. The database errors go back to the agent, which looks up the real schemas and fixes its own SQL until all three steps run. The pipeline is saved as a SQL file you can rerun, and the final table is exported to Parquet."},
+
+ {"id": "mcp", "feature": "mcp", "title": "Expose the tools over MCP", "scenes": ["mcp"],
+  "text": "Last, MCP. The same toolbox runs as a Model Context Protocol server, so Claude Desktop, an IDE or another agent can use it. This client lists the seven tools and runs the same quality checks remotely. Safety holds here too: a DROP statement sent through run SQL is refused, because the server only accepts read-only queries."},
+
+ {"id": "outro", "title": "Wrap-up",
+  "text": "That's the data engineering agent. It connects to DuckDB or PostgreSQL, writes and checks its own SQL, inspects metadata, validates data quality, and builds ETL workflows, with its tools also available over MCP. The model, the data and even this narration all ran locally, with Lemonade, Python, SQL and DuckDB."}
+]

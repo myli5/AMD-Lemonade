@@ -1,0 +1,16 @@
+order_id,customer_id,order_date,product,quantity,unit_price,status
+1001,1,2024-07-01,keyboard,2,45.00,shipped
+1002,2,2024-07-02,monitor,5,210.00,shipped
+1003,3,2024-07-02,mouse,1,19.99,cancelled
+1004,2,2024-07-05,laptop,3,1250.00,shipped
+1005,4,2024-07-08,monitor,1,210.00,returned
+1006,5,2024-07-09,keyboard,1,45.00,shipped
+1007,6,2024-07-11,laptop,10,1180.00,shipped
+1008,7,2024-07-12,mouse,4,19.99,shipped
+1009,1,2024-07-15,laptop,1,1250.00,pending
+1010,8,2024-07-18,headset,2,89.50,shipped
+1011,10,2024-07-20,monitor,8,205.00,shipped
+1012,6,2024-07-22,headset,6,85.00,shipped
+1013,11,2024-07-23,keyboard,1,45.00,shipped
+1014,3,2024-07-25,laptop,1,,shipped
+1015,9,2024-07-28,mouse,3,19.99,shipped

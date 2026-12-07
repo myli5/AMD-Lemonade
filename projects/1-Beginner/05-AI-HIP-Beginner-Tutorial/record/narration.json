@@ -1,0 +1,20 @@
+[
+ {"id": "intro", "say": "Welcome to Learn HIP Programming from Scratch. A beginner GPU course for Windows 11, built for the Ryzen A I Max plus three ninety-five, with Radeon eighty sixty S graphics."},
+ {"id": "chip", "say": "This is your chip. Sixteen Zen 5 CPU cores sit beside forty R D N A three point five GPU compute units, and both share one pool of memory."},
+ {"id": "curriculum", "say": "The course has eleven modules. Each one pairs an animation with a hands-on C plus plus and HIP lab, and an AI instructor you can ask at any time."},
+ {"id": "m1", "say": "Module one. CPU versus GPU. A CPU has a few powerful cores that walk through the work one item at a time. A GPU has thousands of simple lanes that finish whole blocks at once."},
+ {"id": "m2", "say": "Module two. HIP architecture. The hip C C compiler builds one source file twice: x eighty-six code for the CPU, and G F X eleven fifty-one code for the GPU, bundled into a single executable."},
+ {"id": "m3", "say": "Module three. The development environment. You verify the compiler, build every lab, and confirm that the Radeon eighty sixty S is detected and can run a kernel."},
+ {"id": "m4", "say": "Module four. Hello GPU. We launch two blocks of four threads, and each thread prints its own block and thread number. Run it again, and the block order can change."},
+ {"id": "m5", "say": "Module five. Threads, blocks and grids. Every thread computes its global index from the block index, the block size, and its thread index. Spare threads in the last block are guarded out."},
+ {"id": "m6", "say": "Module six. GPU memory. Allocate with hip Malloc, copy the input to the device, run the kernel, copy the result back, and free the memory."},
+ {"id": "m7", "say": "Module seven. Your first real kernel: vector addition. One thread per element, and the blocks are scheduled onto compute units in any order."},
+ {"id": "ai", "say": "Stuck? Ask the AI instructor. Qwen three runs locally on this machine through Lemonade Server, and it knows which module you are on."},
+ {"id": "m8a", "say": "Module eight. Synchronization. Kernel launches are asynchronous, so if the CPU reads the results too early, they are incomplete."},
+ {"id": "m8b", "say": "hip Device Synchronize makes the CPU wait until the GPU has finished, so it reads the correct result."},
+ {"id": "m9", "say": "Module nine. Error handling. Every HIP call returns an error code. hip Get Last Error reports a failed launch, and then clears it. Wrap every call in a check macro."},
+ {"id": "m10a", "say": "Module ten. Matrix multiplication. Each thread computes one cell of C, as the dot product of a row of A and a column of B."},
+ {"id": "m10b", "say": "Zoom out, and the whole grid runs at once: four blocks of nine threads, all finishing together."},
+ {"id": "m11", "say": "Module eleven. Performance. This benchmark runs live on this machine: one CPU thread against the Radeon eighty sixty S, with naive and shared-memory tiled kernels, and the results are verified."},
+ {"id": "outro", "say": "Now it's your turn. Build the labs with build dot bat, open the course with serve dot bat, and ask Qwen three anything. Happy GPU programming!"}
+]

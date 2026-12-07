@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learn HIP from Scratch</title>
+<meta name="claude:search" content="A beginner course in AMD HIP GPU programming with C++ on Windows 11, built around a Ryzen AI Max+ 395 with Radeon 8060S graphics. Eleven modules with animated diagrams of CPU vs GPU, threads, blocks and grids, GPU memory copies, vector addition, synchronization, error handling and matrix multiplication, plus a live browser benchmark. Each module has lab source code and a local AI instructor powered by Lemonade Server and Qwen3. Styled like a cobalt engineering datasheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="strip band">
+ <div class="wrap">
+  <div class="top">
+   <div class="mark"><i><b></b><b></b><b></b><b></b></i>HIP from scratch</div>
+   <nav aria-label="Main"><a href="#curriculum">Curriculum</a><a href="#m1">Start</a><a href="#m11">Benchmark</a><a href="#" data-open-coach>AI instructor</a></nav>
+  </div>
+  <div class="head">
+   <div>
+    <h1>Learn HIP programming from scratch</h1>
+    <p class="lede">Eleven short modules take you from “why does a GPU exist?” to a benchmarked matrix multiply on your Radeon 8060S. Every idea is animated, every lab compiles with <code style="background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.3)">hipcc</code>, and an AI instructor runs locally on the same chip.</p>
+    <div class="cta"><a class="btn solid" href="#m1">Start module 1</a><button class="btn" id="tourBtn" type="button">Play the guided demo</button></div>
+   </div>
+   <dl class="facts">
+    <dt>Platform</dt><dd>Windows 11</dd>
+    <dt>Hardware</dt><dd>AMD Ryzen AI Max+ 395 / Radeon 8060S</dd>
+    <dt>AI instructor</dt><dd>Lemonade Server + Qwen3</dd>
+    <dt>Programming</dt><dd>C++ and HIP</dd>
+    <dt>Level</dt><dd>Beginner</dd>
+    <dt>Approach</dt><dd>AI explanations + hands-on coding + GPU demonstrations</dd>
+   </dl>
+  </div>
+ </div>
+</header>
+
+<section class="plate band" aria-label="The Ryzen AI Max+ 395 chip, drawn live">
+ <div class="wrap">
+  <div class="fig hero-fig" id="hero"><canvas aria-label="Animated diagram: 16 CPU cores and 40 GPU compute units sharing one memory, lighting up as a GPU kernel runs"></canvas></div>
+  <div class="key"><span><i style="background:var(--cpu)"></i>CPU work: a few strong cores</span><span><i style="background:var(--gpu)"></i>GPU work: thousands of simple lanes</span><span>One chip, one pool of LPDDR5X memory shared by both</span></div>
+ </div>
+</section>
+
+<section class="band cur" id="curriculum">
+ <div class="wrap cur-grid">
+  <div>
+   <h2>Course curriculum</h2>
+   <p style="margin-top:14px">Each module pairs a short explanation with a live animation, a lab you compile and run, and questions to ask the AI instructor.</p>
+   <p>Build every lab with <code>build.bat</code>, run them with <code>run_all.bat</code>, and open this page with <code>serve.bat</code> so the instructor can reach Lemonade Server.</p>
+  </div>
+  <div class="scroll">
+   <table>
+    <thead><tr><th>Module</th><th>Topic</th><th>Practical exercise</th><th>Lab</th></tr></thead>
+    <tbody id="curBody"></tbody>
+   </table>
+  </div>
+ </div>
+</section>
+
+<nav class="mnav" aria-label="Modules"><div class="scroll" id="mnav"></div></nav>
+
+<main>
+
+<!-- 1 -->
+<section class="mod band" id="m1">
+ <div class="wrap">
+  <div class="mod-head"><div class="num">1</div><div><h2>Introduction to GPU programming</h2><p class="ex">Practical exercise: <b>CPU vs GPU</b></p></div></div>
+  <div class="cols">
+   <div>
+    <p>A CPU is built to finish <em>one</em> task as fast as possible. Each of the Ryzen AI Max+ 395’s 16 Zen 5 cores has deep pipelines, branch prediction and large caches, so it is superb at complicated, branching, step-by-step work.</p>
+    <p>A GPU is built to finish <em>many</em> tasks at once. The Radeon 8060S has 40 compute units with 64 lanes each: 2,560 simple workers that all run the same instruction on different data. When the job is “do this small thing to millions of numbers” (pixels, vectors, matrices, neural-network layers), the GPU wins by sheer width.</p>
+    <p>GPU programming is the craft of splitting a problem into thousands of independent pieces. The race below shows the idea; the lab measures the CPU side for real.</p>
+   </div>
+   <div class="remember"><h3>Remember</h3><ul><li><b>Latency</b>: how fast one task finishes. CPUs win.</li><li><b>Throughput</b>: how many tasks finish per second. GPUs win.</li><li>Good GPU work is <b>data-parallel</b>: the same operation on many independent elements.</li><li>On this APU, CPU and GPU share one memory pool.</li></ul></div>
+  </div>
+  <div class="viz"><div class="fig" id="f1"><canvas aria-label="Race: 16 CPU cores against 40 GPU compute units processing 4,096 work items"></canvas></div>
+   <div class="ctrl"><button class="go" data-act="play">Race again</button></div>
+   <p class="cap">4,096 work items. CPU: 16 cores take contiguous chunks and walk them one item at a time. GPU: 40 compute units take blocks and process 64 items per step. Timing is illustrative; Module 11 measures the real thing.</p></div>
+  <div class="lab" data-lab="01_cpu_vs_gpu/cpu_baseline.cpp">
+   <div class="side"><h3>What to look for</h3><ul><li>How much faster 32 CPU threads are than 1. It is far less than 32×, because memory bandwidth runs out.</li><li>Write the two times down. You will beat them on the GPU in Modules 7 and 11.</li></ul>
+   <div class="chips"><button class="chip">Why can’t a CPU just have 2,560 cores?</button><button class="chip">What kinds of problems are bad fits for a GPU?</button></div></div>
+  </div>
+ </div>
+</section>
+
+<!-- 2 -->
+<section class="mod band" id="m2">
+ <div class="wrap">
+  <div class="mod-head"><div class="num">2</div><div><h2>Introduction to HIP</h2><p class="ex">Practical exercise: <b>Understand HIP architecture</b></p></div></div>
+  <div class="cols">
+   <div>
+    <p><b>HIP</b> (Heterogeneous-computing Interface for Portability) is AMD’s C++ GPU programming model, part of ROCm. You write normal C++ for the CPU, mark some functions to run on the GPU, and launch them with a special syntax.</p>
+    <p>One <code>.hip</code> file therefore holds two programs. <code>hipcc</code>, a clang-based compiler driver, compiles the file twice: once for your x86-64 CPU and once for the GPU’s instruction set, <code>gfx1151</code> on the Radeon 8060S. The GPU code is bundled inside the <code>.exe</code>; at launch the HIP runtime (<code>amdhip64</code> DLL) hands it to the driver, which runs it on the GPU.</p>
+    <p>HIP deliberately mirrors CUDA (<code>hipMalloc</code> ↔ <code>cudaMalloc</code>), so most CUDA tutorials translate almost line by line, and the same HIP source can also be built for NVIDIA GPUs.</p>
+   </div>
+   <div class="remember"><h3>Function qualifiers</h3><ul><li><code>__global__</code>: a <b>kernel</b>. Runs on the GPU, launched from the CPU.</li><li><code>__device__</code>: GPU helper, callable only from GPU code.</li><li><code>__host__</code>: normal CPU function (the default).</li><li><b>Host</b> = CPU + its memory. <b>Device</b> = GPU + its memory.</li></ul></div>
+  </div>
+  <div class="viz"><div class="fig" id="f2"><canvas aria-label="Diagram: a .hip file is split by hipcc into host and device code, bundled into an exe, then loaded by the HIP runtime and driver onto the GPU"></canvas></div>
+   <div class="ctrl"><button class="go" data-act="play">Compile and run</button></div>
+   <p class="cap">Orange is host code (x86-64, runs on Windows). Cobalt is device code (AMDGPU ISA). They travel together in one executable.</p></div>
+  <div class="lab" data-lab="02_hip_architecture/arch_peek.hip">
+   <div class="side"><h3>Try this</h3><ol><li>Build with <code>build.bat</code> and run <code>bin\02_arch_peek.exe</code>.</li><li>Compile again with <code>-save-temps</code> and open the <code>.s</code> file whose name contains <code>gfx1151</code>: that is real GPU assembly for your chip.</li></ol>
+   <div class="chips"><button class="chip">What is the difference between __global__ and __device__?</button><button class="chip">How is HIP related to CUDA and ROCm?</button></div></div>
+  </div>
+ </div>
+</section>
+
+<!-- 3 -->
+<section class="mod band" id="m3">
+ <div class="wrap">
+  <div class="mod-head"><div class="num">3</div><div><h2>HIP development environment</h2><p class="ex">Practical exercise: <b>Verify compiler and GPU</b></p></div></div>
+  <div class="cols">
+   <div>
+    <h3 style="margin-bottom:10px">Install, in this order</h3>
+    <ol class="check">
+     <li><span><b>AMD Software: Adrenalin Edition</b>, the latest graphics driver for the Radeon 8060S.</span></li>
+     <li><span><b>ROCm SDK for gfx1151</b> from AMD’s pip index, installed in the course folder: <code>python -m venv .rocm-venv</code>, then <code>.rocm-venv\Scripts\pip install --index-url https://repo.amd.com/rocm/whl/gfx1151/ "rocm[libraries,devel]"</code>, then <code>.rocm-venv\Scripts\rocm-sdk init</code>. <code>build.bat</code> finds it automatically. The classic AMD HIP SDK installer also works if its release supports gfx1151.</span></li>
+     <li><span><b>Visual Studio 2022 Build Tools</b> with “Desktop development with C++”. <code>hipcc</code> uses the MSVC headers and linker on Windows.</span></li>
+     <li><span><b>Python 3</b>, only to serve this page locally (<code>serve.bat</code>).</span></li>
+     <li><span><b>Lemonade Server</b>, then <code>lemonade pull Qwen3-4B-Instruct-2507-GGUF</code> for the AI instructor.</span></li>
+    </ol>
+   </div>
+   <div class="remember"><h3>Your GPU, by the numbers</h3><ul><li>Name: AMD Radeon 8060S Graphics</li><li>Architecture: RDNA 3.5, <code>gfx1151</code></li><li>40 compute units × 64 lanes = 2,560. HIP reports <code>multiProcessorCount = 20</code> because RDNA pairs two CUs into each work-group processor.</li><li>Wavefront: 32 threads</li><li>Max 1,024 threads per block, 64 KB shared memory (LDS) per block</li><li>Integrated: memory is carved from system LPDDR5X</li></ul></div>
+  </div>
+  <div class="viz"><div class="term" id="term" aria-live="off"></div>
+   <div class="ctrl"><button class="go" data-act="play">Replay session</button></div>
+   <p class="cap">Real session on this Radeon 8060S with the ROCm 7.13 pip SDK. Memory size depends on how much RAM is assigned to graphics.</p></div>
+  <div class="lab" data-lab="03_environment/check_env.hip">
+   <div class="side"><h3>If something fails</h3><ul><li><code>hipcc not found</code>: open a <b>new</b> terminal after installing so it sees <code>HIP_PATH</code>.</li><li><code>GPUs found: 0</code>: update the Adrenalin driver and reboot.</li><li>Link errors about <code>LIBCMT</code> or missing headers: install the VS C++ Build Tools.</li><li>“invalid device function”: rebuild with <code>build.bat gfx1151</code>.</li></ul>
+   <div class="chips"><button class="chip">What does hipcc do on Windows?</button><button class="chip">What is gfx1151 and why does --offload-arch matter?</button></div></div>
+  </div>
+ </div>
+</section>
+
+<!-- 4 -->
+<section class="mod band" id="m4">
+ <div class="wrap">
+  <div class="mod-head"><div class="num">4</div><div><h2>Your first HIP program</h2><p class="ex">Practical exercise: <b>Hello GPU</b></p></div></div>
+  <div class="cols">
+   <div>
+    <p>A kernel is a <code>__global__ void</code> function. You launch it with triple angle brackets: <code>hello_gpu&lt;&lt;&lt;2, 4&gt;&gt;&gt;()</code> means “start <b>2 blocks</b> of <b>4 threads</b>”, so eight copies of the function run on the GPU at once.</p>
+    <p>Every copy runs the same code, but each knows who it is through built-in variables: <code>blockIdx.x</code> and <code>threadIdx.x</code>. That is how eight identical threads print eight different lines.</p>
+    <p>The launch returns to the CPU immediately. <code>hipDeviceSynchronize()</code> makes the CPU wait until the GPU has finished, so the GPU’s <code>printf</code> output appears before the program exits.</p>
+   </div>
+   <div class="remember"><h3>Launch syntax</h3><ul><li><code>kernel&lt;&lt;&lt;blocks, threads&gt;&gt;&gt;(args…)</code></li><li>Kernels return <code>void</code>. Results go into memory you pass in.</li><li>Threads of one block run together; the order <b>between blocks</b> is not guaranteed.</li></ul></div>
+  </div>
+  <div class="viz"><div class="fig" id="f4"><canvas aria-label="Animation: hello_gpu launches 2 blocks of 4 threads; each thread sends a printf line to the console"></canvas></div>
+   <div class="ctrl"><button class="go" data-act="play">Launch hello_gpu&lt;&lt;&lt;2, 4&gt;&gt;&gt;</button></div>
+   <p class="cap">Launch it a few times: block 0 and block 1 can finish in either order.</p></div>
+  <div class="lab" data-lab="04_hello_gpu/hello_gpu.hip">
+   <div class="side"><h3>Experiments</h3><ol><li>Change the launch to <code>&lt;&lt;&lt;4, 8&gt;&gt;&gt;</code>. How many lines?</li><li>Delete <code>hipDeviceSynchronize()</code>. Does the GPU output still appear?</li><li>Print <code>blockDim.x</code> too.</li></ol>
+   <div class="chips"><button class="chip">Why do I need hipDeviceSynchronize after a kernel launch?</button><button class="chip">Explain blockIdx and threadIdx with a simple analogy.</button></div></div>
+  </div>
+ </div>
+</section>
+
+<!-- 5 -->
+<section class="mod band" id="m5">
+ <div class="wrap">
+  <div class="mod-head"><div class="num">5</div><div><h2>HIP execution model</h2><p class="ex">Practical exercise: <b>Threads, blocks, grids</b></p></div></div>
+  <div class="cols">
+   <div>
+    <p>A launch creates a <b>grid</b> of <b>blocks</b>; each block holds up to 1,024 <b>threads</b>. Blocks are handed to compute units independently, which is why a program written for 40 CUs also runs on a GPU with 4 or 200.</p>
+    <p>Inside a compute unit the hardware runs threads in groups of 32 called <b>wavefronts</b>, all executing the same instruction. Choose block sizes that are multiples of 32 (128 or 256 are good defaults).</p>
+    <p>Each thread computes its global position with one line you will write in nearly every kernel. When the element count is not a multiple of the block size, the last block has spare threads, so you <b>guard</b> with <code>if (i &lt; n)</code>.</p>
+   </div>
+   <div class="remember"><h3>The index formula</h3><ul><li><code>i = blockIdx.x * blockDim.x + threadIdx.x</code></li><li>Blocks needed: <code>(n + B - 1) / B</code>, a rounded-up division</li><li>Grids and blocks can be 1-D, 2-D or 3-D (<code>dim3</code>), handy for images and matrices</li></ul></div>
+  </div>
+  <div class="viz"><div class="fig" id="f5"><canvas aria-label="Interactive grid of threads grouped into blocks, mapped onto array elements"></canvas></div>
+   <div class="formula" id="f5formula" aria-live="polite"></div>
+   <div class="ctrl"><label>Elements n <input type="range" id="f5n" min="1" max="64" value="10"><b id="f5nv">10</b></label><label>Threads per block <select id="f5b"><option>4</option><option>8</option><option>16</option><option>32</option></select></label><button data-act="play">Sweep threads</button></div>
+   <p class="cap">Hover or tap a thread to see its index. Hatched threads exist but fail the <code>i &lt; n</code> guard and do nothing.</p></div>
+  <div class="lab" data-lab="05_execution_model/thread_ids.hip">
+   <div class="side"><h3>Expected output</h3><div class="run">grid = 3 blocks, block = 4 threads, 12 threads launched for n = 10</div><p>followed by a table of ten rows whose last column counts 0 to 9.</p>
+   <div class="chips"><button class="chip">What is a wavefront and why is it 32 threads on RDNA?</button><button class="chip">How do I choose a good block size?</button></div></div>
+  </div>
+ </div>
+</section>
+
+<!-- 6 -->
+<section class="mod band" id="m6">
+ <div class="wrap">
+  <div class="mod-head"><div class="num">6</div><div><h2>GPU memory fundamentals</h2><p class="ex">Practical exercise: <b>hipMalloc, hipMemcpy</b></p></div></div>
+  <div class="cols">
+   <div>
+    <p>Kernels work on <b>device memory</b>. The rhythm of nearly every HIP program is four steps: allocate on the device with <code>hipMalloc</code>, copy inputs over with <code>hipMemcpy(…, hipMemcpyHostToDevice)</code>, launch, then copy results back with <code>hipMemcpyDeviceToHost</code> and release with <code>hipFree</code>.</p>
+    <p>A device pointer is just an address that only the GPU should touch. Dereferencing it on the CPU is the classic beginner crash.</p>
+    <p>On the Radeon 8060S, CPU and GPU share the same physical LPDDR5X, so a “copy” moves data between two regions of one memory. Writing the explicit calls anyway keeps your code correct on discrete GPUs, and later you can explore zero-copy options such as <code>hipHostMalloc</code> and managed memory.</p>
+   </div>
+   <div class="remember"><h3>Signatures</h3><ul><li><code>hipMalloc(&amp;ptr, bytes)</code></li><li><code>hipMemcpy(dst, src, bytes, kind)</code>, destination first like <code>memcpy</code></li><li><code>hipFree(ptr)</code></li><li><code>hipMemcpy</code> on the default stream waits for earlier kernels to finish</li></ul></div>
+  </div>
+  <div class="viz"><div class="fig" id="f6"><canvas aria-label="Animation of hipMalloc, copy host to device, kernel doubling values, copy back, hipFree"></canvas></div>
+   <div class="ctrl"><button class="go" data-act="play">Play all steps</button><button data-act="step">Next step</button></div>
+   <p class="cap">The same five steps as the lab: allocate, copy in, compute (each value doubled), copy out, free.</p></div>
+  <div class="lab" data-lab="06_memory/memory_basics.hip">
+   <div class="side"><h3>Expected output ends with</h3><div class="run">Result: 2 4 6 8 10 12 14 16</div><h3>Experiment</h3><ul><li>Swap the last <code>hipMemcpy</code> direction by mistake and wrap it in <code>HIP_CHECK</code>. What happens?</li></ul>
+   <div class="chips"><button class="chip">Why can't the CPU read a pointer returned by hipMalloc?</button><button class="chip">On an APU with shared memory, why do I still need hipMemcpy?</button></div></div>
+  </div>
+ </div>
+</section>
+
+<!-- 7 -->
+<section class="mod band" id="m7">
+ <div class="wrap">
+  <div class="mod-head"><div class="num">7</div><div><h2>First GPU kernel</h2><p class="ex">Practical exercise: <b>Vector addition</b></p></div></div>
+  <div class="cols">
+   <div>
+    <p>Vector addition, <code>C[i] = A[i] + B[i]</code>, is the “hello world” of real GPU work. On the CPU it is a loop. On the GPU the loop disappears: you launch one thread per element, and each thread does exactly one addition.</p>
+    <p>For 16.7 million elements and 256 threads per block the lab launches 65,536 blocks. The GPU’s scheduler streams them through the 40 compute units; you never schedule anything yourself.</p>
+    <p>This is the pattern for almost every first kernel: <b>compute the index, guard it, do one element of work</b>.</p>
+   </div>
+   <div class="remember"><h3>The kernel</h3><ul><li><code>int i = blockIdx.x * blockDim.x + threadIdx.x;</code></li><li><code>if (i &lt; n) C[i] = A[i] + B[i];</code></li><li>Verify on the CPU: <code>sin²+cos² = 1</code>, so every element should be 1.0</li></ul></div>
+  </div>
+  <div class="viz"><div class="fig" id="f7"><canvas aria-label="Animation: blocks of threads each add one pair of elements from A and B into C"></canvas></div>
+   <div class="ctrl"><button class="go" data-act="play">Launch vector_add</button></div>
+   <p class="cap">48 elements, 4 blocks of 12 threads (a toy size; real blocks are multiples of 32). Blocks start whenever a compute unit is free, so they finish in no fixed order.</p></div>
+  <div class="lab" data-lab="07_vector_add/vector_add.hip">
+   <div class="side"><h3>What to look for</h3><ul><li><code>PASSED</code> with a max error near 1e-7</li><li>Change <code>threads</code> to 64, 512 and 1024. Results stay the same; only the block count changes.</li><li>Try 2048 and read Module 9.</li></ul>
+   <div class="chips"><button class="chip">Why do we need the if (i &lt; n) check in vector_add?</button><button class="chip">Is vector addition limited by compute or by memory bandwidth?</button></div></div>
+  </div>
+ </div>
+</section>
+
+<!-- 8 -->
+<section class="mod band" id="m8">
+ <div class="wrap">
+  <div class="mod-head"><div class="num">8</div><div><h2>Synchronization</h2><p class="ex">Practical exercise: <b>hipDeviceSynchronize</b></p></div></div>
+  <div class="cols">
+   <div>
+    <p>Kernel launches are <b>asynchronous</b>. The launch only puts work in a queue (a <b>stream</b>) and returns in microseconds while the GPU may compute for seconds. The CPU is free to do other work, which is great, as long as it doesn’t read results too early.</p>
+    <p><code>hipDeviceSynchronize()</code> blocks the CPU until every queued GPU operation has finished. A plain <code>hipMemcpy</code> back to the host also waits for earlier work on the default stream, which is why Modules 6 and 7 worked without an explicit sync.</p>
+    <p>Always synchronize before you <b>read results through shared or pinned memory</b>, <b>stop a CPU timer</b>, or <b>check for errors that happen while the kernel runs</b>.</p>
+   </div>
+   <div class="remember"><h3>Ways to wait</h3><ul><li><code>hipDeviceSynchronize()</code>: everything</li><li><code>hipStreamSynchronize(s)</code>: one stream</li><li><code>hipEventSynchronize(e)</code>: up to one event</li><li><code>hipEventQuery(e)</code>: ask without waiting</li></ul></div>
+  </div>
+  <div class="viz"><div class="fig" id="f8"><canvas aria-label="Timeline of CPU and GPU lanes showing an asynchronous kernel launch with and without hipDeviceSynchronize"></canvas></div>
+   <div class="ctrl"><button data-act="nosync">Without sync</button><button class="on" data-act="sync">With hipDeviceSynchronize</button><button class="go" data-act="play">Replay</button></div>
+   <p class="cap">Without the sync, the CPU reads C while the GPU is still writing it. With it, the CPU waits (hatched) and reads the finished result.</p></div>
+  <div class="lab" data-lab="08_synchronization/sync_demo.hip">
+   <div class="side"><h3>What to look for</h3><ul><li>“Launch returned after” is a tiny fraction of a millisecond.</li><li>“GPU finished yet?” says <b>no</b> right after the launch.</li><li>The total after the sync is the kernel’s real duration.</li></ul>
+   <div class="chips"><button class="chip">What is a HIP stream?</button><button class="chip">Why is timing a kernel with a CPU timer wrong without synchronization?</button></div></div>
+  </div>
+ </div>
+</section>
+
+<!-- 9 -->
+<section class="mod band" id="m9">
+ <div class="wrap">
+  <div class="mod-head"><div class="num">9</div><div><h2>Error handling</h2><p class="ex">Practical exercise: <b>hipGetLastError</b></p></div></div>
+  <div class="cols">
+   <div>
+    <p>GPU bugs are quiet. A failed launch prints nothing; your output array just keeps whatever garbage it held. Every HIP API call returns a <code>hipError_t</code>: <code>hipSuccess</code> or a code you can turn into text with <code>hipGetErrorString</code>.</p>
+    <p>Kernel launches return nothing, so the runtime records launch errors in a per-thread <b>last error</b> slot. <code>hipGetLastError()</code> reads it <b>and resets it</b> to <code>hipSuccess</code>; <code>hipPeekAtLastError()</code> reads without resetting. Errors that happen while the kernel <em>runs</em> surface at the next synchronizing call.</p>
+    <p>The habit that saves hours: wrap every call in <code>HIP_CHECK(…)</code> and check every launch twice: <code>hipGetLastError()</code> right after it, then the result of the next synchronize.</p>
+   </div>
+   <div class="remember"><h3>Common codes</h3><ul><li><code>hipErrorInvalidValue</code>: a bad argument such as a null pointer</li><li><code>hipErrorOutOfMemory</code>: the allocation is too large</li><li><code>hipErrorInvalidConfiguration</code>: impossible grid or block size</li><li><code>hipErrorInvalidDeviceFunction</code>: built for the wrong <code>--offload-arch</code></li></ul></div>
+  </div>
+  <div class="viz"><div class="elog" id="f9">
+    <ol class="calls" id="f9calls"></ol>
+    <div class="reg"><small>Per-thread “last error” slot</small><div class="val s" id="f9reg">hipSuccess</div><small>Program output</small><pre id="f9out"></pre></div>
+   </div>
+   <div class="ctrl"><button class="go" data-act="play">Run errors.exe</button></div>
+   <p class="cap">The exact code a bad launch reports can vary between HIP versions. Treat anything other than <code>hipSuccess</code> as fatal.</p></div>
+  <div class="lab" data-lab="09_error_handling/errors.hip">
+   <div class="side"><h3>Experiment</h3><ol><li>Run it and match each line to the animation.</li><li>Uncomment the last <code>HIP_CHECK</code> line. The program now stops and prints the file and line number.</li><li>Rebuild with <code>build.bat gfx1100</code> and run. Which error do you get?</li></ol>
+   <div class="chips"><button class="chip">What's the difference between hipGetLastError and hipPeekAtLastError?</button><button class="chip">How do I debug a kernel that gives wrong results but no error?</button></div></div>
+  </div>
+ </div>
+</section>
+
+<!-- 10 -->
+<section class="mod band" id="m10">
+ <div class="wrap">
+  <div class="mod-head"><div class="num">10</div><div><h2>Matrix multiplication</h2><p class="ex">Practical exercise: <b>Basic GPU matrix computation</b></p></div></div>
+  <div class="cols">
+   <div>
+    <p>Each cell of <code>C = A × B</code> is a dot product: row <code>r</code> of A times column <code>c</code> of B. Every cell is independent, which makes it a perfect fit for one thread per output cell.</p>
+    <p>Matrices are 2-D, so the launch is too: <code>dim3 block(16, 16)</code> gives 256 threads arranged as a tile, and the grid has enough tiles to cover the matrix. Each thread finds its row from the <code>.y</code> indices and its column from the <code>.x</code> indices.</p>
+    <p>Matrices are stored <b>row-major</b> in one flat array, so element (r, c) lives at <code>r * N + c</code>. A naive kernel re-reads the same values from memory many times; Module 11 fixes that with shared memory.</p>
+   </div>
+   <div class="remember"><h3>2-D indexing</h3><ul><li><code>row = blockIdx.y * blockDim.y + threadIdx.y</code></li><li><code>col = blockIdx.x * blockDim.x + threadIdx.x</code></li><li>N×N needs N³ multiply-adds: 2·N³ FLOPs</li></ul></div>
+  </div>
+  <div class="viz"><div class="fig" id="f10"><canvas aria-label="Animation: one thread computes a cell of C as the dot product of a row of A and a column of B, then the whole grid computes all cells in parallel"></canvas></div>
+   <div class="ctrl"><button class="on" data-act="one">One thread up close</button><button data-act="all">Whole grid at once</button><button class="go" data-act="play">Replay</button></div>
+   <p class="cap">6×6 matrices with 3×3 blocks, so 4 blocks of 9 threads. Up close: thread (row 1, col 4) walks k = 0…5 and accumulates.</p></div>
+  <div class="lab" data-lab="10_matmul/matmul.hip">
+   <div class="side"><h3>What to look for</h3><ul><li><code>PASSED</code>: the GPU agrees with the CPU reference.</li><li>Tiny differences (1e-4) are normal; floating-point sums depend on order.</li><li>Change <code>N</code> to 1000, which is not a multiple of 16. Why does it still pass?</li></ul>
+   <div class="chips"><button class="chip">Why is naive GPU matrix multiplication limited by memory?</button><button class="chip">Explain row-major indexing r * N + c with an example.</button></div></div>
+  </div>
+ </div>
+</section>
+
+<!-- 11 -->
+<section class="mod band" id="m11">
+ <div class="wrap">
+  <div class="mod-head"><div class="num">11</div><div><h2>GPU performance</h2><p class="ex">Practical exercise: <b>CPU vs GPU benchmark</b></p></div></div>
+  <div class="cols">
+   <div>
+    <p>Speed claims mean nothing without careful measurement. Time GPU work with <b>hipEvents</b>, which are timestamps recorded on the GPU itself. Run one <b>warm-up</b> launch first, because the first launch also loads code, and average several repetitions.</p>
+    <p>Report <b>throughput</b> (GFLOP/s = 2·N³ / time) as well as time, and say what you left out: the lab prints the host-to-device copy time separately so you can judge whether offloading pays off.</p>
+    <p>The <b>tiled</b> kernel loads 16×16 tiles of A and B into fast on-chip shared memory (LDS), with <code>__syncthreads()</code> between phases, so each value is fetched from main memory once per tile instead of 16 times.</p>
+   </div>
+   <div class="remember"><h3>Benchmark checklist</h3><ul><li>Warm up, then repeat and average</li><li>GPU timing: <code>hipEventRecord</code> + <code>hipEventElapsedTime</code></li><li>Verify results before trusting speed</li><li>Compare GFLOP/s, not just ms</li></ul></div>
+  </div>
+  <div class="viz"><div class="bench" id="f11">
+    <div class="big"><div><b id="bSpeed">–</b> <span id="bSpeedL">GPU speedup appears after a run</span></div></div>
+    <div class="brow"><div class="nm">CPU, 1 thread<small>JavaScript, naive loop</small></div><div class="track"><div class="bar cpu" id="bCpu"></div></div><div class="v" id="vCpu">not run</div></div>
+    <div class="brow"><div class="nm">GPU naive<small>WebGPU, one thread per cell</small></div><div class="track"><div class="bar gpu" id="bNaive"></div></div><div class="v" id="vNaive">not run</div></div>
+    <div class="brow"><div class="nm">GPU tiled<small>WebGPU, 16×16 shared tiles</small></div><div class="track"><div class="bar gpu" id="bTiled"></div></div><div class="v" id="vTiled">not run</div></div>
+    <p class="bnote" id="bNote">This runs live in your browser: the same naive and tiled algorithms as the lab, written in WebGPU’s shader language and run on your GPU. Bars show GFLOP/s.</p>
+   </div>
+   <div class="ctrl"><label>Matrix size <select id="bN"><option>256</option><option selected>512</option><option>1024</option></select></label><button class="go" data-act="play">Run benchmark on this machine</button></div>
+   <p class="cap">Browser numbers sit below native HIP, because WebGPU adds overhead and JavaScript is not tuned C++. The ratio still tells the story. Native HIP on this Radeon 8060S (<code>bin\11_benchmark.exe</code>, N = 1024): tiled 1.59 ms or 1,352 GFLOP/s, naive 8.21 ms, one CPU thread 7.0 s.</p></div>
+  <div class="lab" data-lab="11_benchmark/benchmark.hip">
+   <div class="side"><h3>Reading the native output</h3><ul><li><b>time</b>: average per multiply after warm-up</li><li><b>throughput</b>: GFLOP/s; higher is better</li><li><b>speedup</b>: CPU time ÷ this row’s time</li><li>Copy time: what offloading costs before any compute</li></ul><h3>Where next</h3><ul><li>rocBLAS / hipBLAS for production GEMM</li><li>rocprofv3 to profile kernels</li><li>Streams to overlap copies and compute</li></ul>
+   <div class="chips"><button class="chip">Why does shared memory tiling make matrix multiply faster?</button><button class="chip">What should I learn after this course?</button></div></div>
+  </div>
+ </div>
+</section>
+</main>
+
+<footer class="band"><div class="wrap"><p>HIP from scratch · Labs in <code style="background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.3)">./labs</code>, built with <code style="background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.3)">build.bat</code></p><p>AI instructor: Qwen3 on Lemonade Server, running locally</p></div></footer>
+
+<button class="coach-btn" id="coachBtn" type="button"><span class="dot" id="dot1"></span><span class="t">Ask Qwen3</span></button>
+<aside class="coach" id="coach" aria-label="AI instructor">
+ <header><h3>AI instructor · Qwen3</h3><p><span class="dot" id="dot2"></span><span id="coachStatus">Checking Lemonade Server…</span></p><button type="button" id="coachClose" aria-label="Close instructor">×</button></header>
+ <details class="cfg"><summary>Connection settings</summary>
+  <label for="cfgUrl">Lemonade Server API<input id="cfgUrl" value="http://127.0.0.1:13305/api/v1"></label>
+  <label for="cfgModel">Model<select id="cfgModel"><option>Qwen3-4B-Instruct-2507-GGUF</option></select></label>
+ </details>
+ <div class="log" id="log"></div>
+ <p class="ctx" id="ctx"></p>
+ <form id="askForm"><textarea id="q" rows="2" placeholder="Ask about HIP, kernels, memory…" aria-label="Your question"></textarea><button type="submit">Ask</button></form>
+</aside>
+<div class="tourcap" id="tourcap" role="status"><b id="tourStep"></b><span id="tourText"></span></div>
+
+<script src="js/labs.js"></script>
+<script src="js/viz.js"></script>
+<script src="js/instructor.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

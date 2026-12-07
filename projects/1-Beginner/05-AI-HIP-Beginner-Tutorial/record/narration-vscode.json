@@ -1,0 +1,34 @@
+[
+ {
+  "id": "v_intro",
+  "say": "Now let's run the labs in Visual Studio Code. Open the course folder, and all eleven labs are waiting in the labs directory, one folder per module."
+ },
+ {
+  "id": "v_code",
+  "say": "Here is the vector addition lab. Each GPU thread computes its own index, checks that it is inside the array, and adds one pair of numbers."
+ },
+ {
+  "id": "v_build",
+  "say": "Press Control Shift B to run the default build task. hip C C compiles every lab for the Radeon eighty sixty S, using the ROCm SDK inside the project."
+ },
+ {
+  "id": "v_run",
+  "say": "To run the lab you are looking at, use Run Test Task. It compiles just this file, then launches it on the GPU. Sixteen million additions, verified on the CPU. Passed."
+ },
+ {
+  "id": "v_hello",
+  "say": "Open Hello GPU and run it the same way. Eight threads in two blocks each print their own ID. Run it again, and the blocks may finish in a different order."
+ },
+ {
+  "id": "v_bench",
+  "say": "Finally, the benchmark. The same matrix multiply, timed on one CPU thread, and on the GPU with a naive kernel and a shared-memory tiled kernel."
+ },
+ {
+  "id": "v_result",
+  "say": "The tiled kernel finishes a one thousand twenty four by one thousand twenty four multiply in under two milliseconds. Thousands of times faster than one CPU thread, and the result is verified."
+ },
+ {
+  "id": "v_tasks",
+  "say": "All of this comes from the dot vscode folder: build and run tasks, a debug configuration for host code, and IntelliSense settings for the ROCm headers. Happy GPU programming!"
+ }
+]

@@ -1,0 +1,6 @@
+record/node_modules/
+record/.frames/
+bin/
+.rocm-venv/
+record/.vscode-profile/
+record/.frames-vscode/

@@ -26,7 +26,7 @@ Playlist: [AMD - Lemonade - Beginner](https://youtube.com/playlist?list=PLUaL6d7
 | 2 | [Ryzen AI NPU Setup](projects/1-Beginner/02-Ryzen-AI-NPU-Setup) | Setting up the Ryzen AI NPU, with a hybrid NPU + iGPU pipeline that reports per-stage telemetry. | [Watch](https://youtu.be/5RjIoAg7YlQ) |
 | 3 | [RAG Demo](projects/1-Beginner/03-RAG-Demo) | A technical PDF assistant using local RAG with Lemonade and ChromaDB, giving cited answers. | [Watch](https://youtu.be/rqjLTQJCGmA) |
 | 4 | [Machine Learning Demo](projects/1-Beginner/04-Machine-Learning-Demo) | Sentence embeddings and semantic search on Lemonade Server, with walkthrough notebooks. | [Watch](https://youtu.be/xIjdL0pd4JQ) |
-| 5 | [AI HIP Beginner Tutorial](projects/1-Beginner/05-AI-HIP-Beginner-Tutorial) | Learn AMD HIP GPU programming in C++ through 11 hands-on labs, with a Qwen3 AI instructor on Lemonade Server. | [Watch](projects/1-Beginner/05-AI-HIP-Beginner-Tutorial/video) |
+| 5 | [AI HIP Beginner Tutorial](projects/1-Beginner/05-AI-HIP-Beginner-Tutorial) | Learn AMD HIP GPU programming in C++ through 11 hands-on labs, with a Qwen3 AI instructor on Lemonade Server. | [Watch](https://youtu.be/67TY1zmR3JA) · [VS Code](https://youtu.be/XQwvf43yMdA) |
 
 ## Intermediate
 

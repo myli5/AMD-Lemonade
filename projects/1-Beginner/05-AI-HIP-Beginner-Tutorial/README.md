@@ -105,8 +105,8 @@ Every lab includes `labs/common/hip_check.h` (the `HIP_CHECK` error macro and a 
 
 ## Demo videos
 
-* [`video/Beginner-ai-hip-course-demo.mp4`](video/Beginner-ai-hip-course-demo.mp4): the guided tour of the interactive course
-* [`video/Beginner-ai-hip-vscode-demo.mp4`](video/Beginner-ai-hip-vscode-demo.mp4): building and running the labs in VS Code
+* [`video/Beginner-ai-hip-course-demo.mp4`](video/Beginner-ai-hip-course-demo.mp4): the guided tour of the interactive course ([YouTube](https://youtu.be/67TY1zmR3JA))
+* [`video/Beginner-ai-hip-vscode-demo.mp4`](video/Beginner-ai-hip-vscode-demo.mp4): building and running the labs in VS Code ([YouTube](https://youtu.be/XQwvf43yMdA))
 
 ## Recording the demo
 

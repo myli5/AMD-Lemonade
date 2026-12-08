@@ -27,6 +27,7 @@ Playlist: [AMD - Lemonade - Beginner](https://youtube.com/playlist?list=PLUaL6d7
 | 3 | [RAG Demo](projects/1-Beginner/03-RAG-Demo) | A technical PDF assistant using local RAG with Lemonade and ChromaDB, giving cited answers. | [Watch](https://youtu.be/rqjLTQJCGmA) |
 | 4 | [Machine Learning Demo](projects/1-Beginner/04-Machine-Learning-Demo) | Sentence embeddings and semantic search on Lemonade Server, with walkthrough notebooks. | [Watch](https://youtu.be/xIjdL0pd4JQ) |
 | 5 | [AI HIP Beginner Tutorial](projects/1-Beginner/05-AI-HIP-Beginner-Tutorial) | Learn AMD HIP GPU programming in C++ through 11 hands-on labs, with a Qwen3 AI instructor on Lemonade Server. | [Watch](https://youtu.be/67TY1zmR3JA) · [VS Code](https://youtu.be/XQwvf43yMdA) |
+| 6 | [Multilingual AI Voice Assistant](projects/1-Beginner/06-Multilingual-AI-Voice-Assistant) | A fully local speech-to-speech assistant in 17 languages: Whisper, a Lemonade LLM and XTTS-v2. | [Video](projects/1-Beginner/06-Multilingual-AI-Voice-Assistant/video/Beginner-multilingual-ai-voice-assistant-demo.mp4) |
 
 ## Intermediate
 
@@ -37,6 +38,7 @@ Playlist: [AMD - Lemonade - Intermediate](https://youtube.com/playlist?list=PLOC
 | 1 | [Graph RAG Demo](projects/2-Intermediate/01-Graph-RAG-Demo) | A local GraphRAG knowledge assistant using Lemonade embeddings and Neo4j. | [Watch](https://youtu.be/Xv8JfYNkqhI) |
 | 2 | [Multilingual Podcast Generator](projects/2-Intermediate/02-Multilingual-Podcast-Generator) | Turns a topic into a finished two-host podcast episode in one or more languages. | [Watch](https://youtu.be/-3SGjjz1MhM) |
 | 3 | [Synthetic Dataset Generator](projects/2-Intermediate/03-Synthetic-Dataset-Generator) | Generates instruction/response datasets locally, using only the Python standard library. | [Watch](https://youtu.be/6CbeEsd2u_w) |
+| 4 | [Jupyter AI Coding Assistant](projects/2-Intermediate/04-Jupyter-AI-Coding-Assistant) | Explain, debug, optimize or generate notebook code with a Qwen Coder model on Lemonade, run only after you approve it. | [Video](projects/2-Intermediate/04-Jupyter-AI-Coding-Assistant/video/Intermediate-jupyter-ai-coding-assistant-demo.mp4) · [Config](projects/2-Intermediate/04-Jupyter-AI-Coding-Assistant/video/Intermediate-jupyter-ai-coding-assistant-config-demo.mp4) |
 
 ## Advanced
 
@@ -54,6 +56,7 @@ Playlist: [AMD - Lemonade - Advanced](https://youtube.com/playlist?list=PLC0bNCP
 | 8 | [Dynamic Model Loading & Unloading](projects/3-Advanced/08-Dynamic-Model-Loading-Unloading) | A manager that decides which models stay in memory based on available memory and workload. | [Watch](https://youtu.be/j6l1A1TEFRg) |
 | 9 | [Intelligent Model Router](projects/3-Advanced/09-Intelligent-Model-Router) | A FastAPI service that sends each request to a local model sized for the task. | [Watch](https://youtu.be/8RIvBH5xfBs) |
 | 10 | [Loom](projects/3-Advanced/10-Loom) | A local agent harness that plans, carries out and checks multi-step tasks. | [Watch](https://youtu.be/BGcqdfhbPDo) |
+| 11 | [JAX GPU-Accelerated Monte Carlo](projects/3-Advanced/11-JAX-GPU-Accelerated-Monte-Carlo) | A pure-JAX Monte Carlo engine on ROCm, with risk commentary and narration from Lemonade. | [Video](projects/3-Advanced/11-JAX-GPU-Accelerated-Monte-Carlo/video/Advanced-jax-gpu-accelerated-monte-carlo-demo.mp4) |
 
 ## Getting started
 

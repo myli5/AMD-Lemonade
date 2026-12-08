@@ -1,0 +1,12 @@
+# GPU access for the JupyterLab container on WSL2 (ROCm + ROCDXG).
+#   docker compose -f docker-compose.yml -f docker-compose.rocm-wsl.yml up --build
+# On native Linux replace /dev/dxg with /dev/kfd and /dev/dri.
+services:
+  jupyterlab:
+    devices: ["/dev/dxg"]
+    volumes:
+      - /usr/lib/wsl/lib/libdxcore.so:/usr/lib/libdxcore.so:ro
+      - /opt/rocm/lib/libhsa-runtime64.so.1:/opt/rocm/lib/libhsa-runtime64.so.1:ro
+    group_add: ["video"]
+    ipc: host
+    security_opt: ["seccomp=unconfined"]

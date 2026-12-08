@@ -1,0 +1,44 @@
+# Lemonade Server runs on the host (Windows or WSL2) so it can use the Ryzen AI / Radeon backends
+# directly. Containers reach it through host.docker.internal.
+services:
+  assistant-api:
+    build: { context: ., dockerfile: docker/Dockerfile.api }
+    ports: ["8765:8765"]
+    environment:
+      LEMONADE_BASE_URL: ${LEMONADE_BASE_URL:-http://host.docker.internal:8000/api/v1}
+      ASSISTANT_MODEL: ${ASSISTANT_MODEL:-Qwen3-Coder-30B-A3B-Instruct-GGUF}
+      ASSISTANT_BACKEND: ${ASSISTANT_BACKEND:-auto}
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    restart: unless-stopped
+
+  jupyterlab:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.jupyter
+      args:
+        BASE_IMAGE: ${JUPYTER_BASE_IMAGE:-rocm/pytorch:latest}
+        TORCH_INDEX: ${TORCH_INDEX:-}
+    ports: ["8888:8888"]
+    environment:
+      ASSISTANT_API_URL: http://assistant-api:8765
+      JUPYTER_TOKEN: ${JUPYTER_TOKEN:-change-me}
+    volumes: ["./notebooks:/workspace/notebooks"]
+    depends_on: [assistant-api]
+
+  prometheus:
+    image: prom/prometheus:latest
+    ports: ["9090:9090"]
+    volumes: ["./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    depends_on: [assistant-api]
+
+  grafana:
+    image: grafana/grafana:latest
+    ports: ["3000:3000"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on: [prometheus]

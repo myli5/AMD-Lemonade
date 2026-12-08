@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jupyter-ai-assistant"
+version = "0.1.0"
+description = "Local AI coding assistant for JupyterLab, backed by Lemonade Server and AMD ROCm"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "fastapi>=0.110",
+    "uvicorn[standard]>=0.29",
+    "openai>=1.30",
+    "httpx>=0.27",
+    "pydantic>=2.5",
+    "prometheus-client>=0.20",
+    "ipython>=8.20",
+    "ipywidgets>=8.1",
+]
+
+[project.optional-dependencies]
+jupyter = ["jupyterlab>=4.0", "sidecar>=0.7"]
+dev = ["pytest>=8.0", "numpy>=1.26", "matplotlib>=3.8", "nbclient>=0.10", "ipykernel>=6.29", "nbformat>=5.9"]
+
+[project.scripts]
+jupyter-ai-assistant-server = "jupyter_ai_assistant.server:main"
+
+[tool.setuptools.packages.find]
+include = ["jupyter_ai_assistant*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "lemonade: integration tests that need a running Lemonade Server (skipped otherwise)",
+    "notebook: executes the demo notebook end-to-end",
+]

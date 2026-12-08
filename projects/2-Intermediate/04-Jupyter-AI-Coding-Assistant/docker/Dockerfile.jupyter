@@ -1,0 +1,16 @@
+# Default base: AMD's PyTorch ROCm image. For a CPU-only machine build with
+#   --build-arg BASE_IMAGE=python:3.12-slim --build-arg TORCH_INDEX=https://download.pytorch.org/whl/cpu
+ARG BASE_IMAGE=rocm/pytorch:latest
+FROM ${BASE_IMAGE}
+ARG TORCH_INDEX=""
+WORKDIR /workspace
+COPY pyproject.toml README.md /opt/assistant/
+COPY jupyter_ai_assistant /opt/assistant/jupyter_ai_assistant
+RUN pip install --no-cache-dir "/opt/assistant[jupyter]" numpy matplotlib \
+ && if [ -n "$TORCH_INDEX" ]; then pip install --no-cache-dir torch --index-url "$TORCH_INDEX"; fi \
+ && python -c "import torch; print('torch', torch.__version__, 'hip', torch.version.hip)"
+COPY notebooks /workspace/notebooks
+EXPOSE 8888
+# Shell form so ${JUPYTER_TOKEN} is expanded at runtime.
+CMD jupyter lab --ip=0.0.0.0 --port=8888 --no-browser --allow-root \
+    --IdentityProvider.token="${JUPYTER_TOKEN}" --notebook-dir=/workspace

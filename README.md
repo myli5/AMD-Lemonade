@@ -38,7 +38,7 @@ Playlist: [AMD - Lemonade - Intermediate](https://youtube.com/playlist?list=PLOC
 | 1 | [Graph RAG Demo](projects/2-Intermediate/01-Graph-RAG-Demo) | A local GraphRAG knowledge assistant using Lemonade embeddings and Neo4j. | [Watch](https://youtu.be/Xv8JfYNkqhI) |
 | 2 | [Multilingual Podcast Generator](projects/2-Intermediate/02-Multilingual-Podcast-Generator) | Turns a topic into a finished two-host podcast episode in one or more languages. | [Watch](https://youtu.be/-3SGjjz1MhM) |
 | 3 | [Synthetic Dataset Generator](projects/2-Intermediate/03-Synthetic-Dataset-Generator) | Generates instruction/response datasets locally, using only the Python standard library. | [Watch](https://youtu.be/6CbeEsd2u_w) |
-| 4 | [Jupyter AI Coding Assistant](projects/2-Intermediate/04-Jupyter-AI-Coding-Assistant) | Explain, debug, optimize or generate notebook code with a Qwen Coder model on Lemonade, run only after you approve it. | [Part 1: Config](https://youtu.be/1VfwvsfwY_0) · [Part 2: Demo](projects/2-Intermediate/04-Jupyter-AI-Coding-Assistant/video/Intermediate-jupyter-ai-coding-assistant-demo.mp4) |
+| 4 | [Jupyter AI Coding Assistant](projects/2-Intermediate/04-Jupyter-AI-Coding-Assistant) | Explain, debug, optimize or generate notebook code with a Qwen Coder model on Lemonade, run only after you approve it. | [Part 1: Config](https://youtu.be/sMmTlK3g1TI) · [Part 2: Demo](https://youtu.be/1VfwvsfwY_0) |
 
 ## Advanced
 

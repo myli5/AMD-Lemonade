@@ -47,7 +47,7 @@ jupyter lab notebooks/demo.ipynb
 In JupyterLab, choose the **Python (AI assistant)** kernel. If a global Python also has a `python3`
 kernel, that one doesn't have this package and `%ai` isn't found.
 
-[`video/Intermediate-jupyter-ai-coding-assistant-demo.mp4`](video/Intermediate-jupyter-ai-coding-assistant-demo.mp4) is a narrated 4K (3840×2160) recording of the demo. JupyterLab is laid out at 1920×1080
+[`video/Intermediate-jupyter-ai-coding-assistant-demo.mp4`](video/Intermediate-jupyter-ai-coding-assistant-demo.mp4) ([YouTube, part 2](https://youtu.be/1VfwvsfwY_0)) is a narrated 4K (3840×2160) recording of the demo. JupyterLab is laid out at 1920×1080
 and rendered at 2× scale, so text stays sharp. Re-record it with `python scripts/record_demo.py` (writes `docs/demo.mp4`)
 (needs `pip install playwright kokoro-onnx soundfile && playwright install chromium`, plus ffmpeg).
 The voice-over is generated offline with the [Kokoro-82M](https://github.com/thewh1teagle/kokoro-onnx) neural
@@ -56,7 +56,7 @@ Edit the lines in `scripts/narration.py`, choose another voice with `--voice am_
 `bm_george`, ...), use `--engine windows` for the built-in Windows voices, or `--no-voice`.
 
 `notebooks/configure_assistant.ipynb` walks through setup and configuration (environment variables, backend
-choice, starting and checking the API, changing a setting). [`video/Intermediate-jupyter-ai-coding-assistant-config-demo.mp4`](video/Intermediate-jupyter-ai-coding-assistant-config-demo.mp4) ([YouTube, part 1](https://youtu.be/1VfwvsfwY_0)) is its narrated 4K recording;
+choice, starting and checking the API, changing a setting). [`video/Intermediate-jupyter-ai-coding-assistant-config-demo.mp4`](video/Intermediate-jupyter-ai-coding-assistant-config-demo.mp4) ([YouTube, part 1](https://youtu.be/sMmTlK3g1TI)) is its narrated 4K recording;
 rebuild the notebook with `python scripts/build_config_notebook.py --execute` and re-record it with
 `python scripts/record_config_demo.py` (writes `docs/config_demo.mp4`).
 

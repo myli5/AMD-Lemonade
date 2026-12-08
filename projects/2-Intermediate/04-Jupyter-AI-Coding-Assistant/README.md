@@ -56,7 +56,7 @@ Edit the lines in `scripts/narration.py`, choose another voice with `--voice am_
 `bm_george`, ...), use `--engine windows` for the built-in Windows voices, or `--no-voice`.
 
 `notebooks/configure_assistant.ipynb` walks through setup and configuration (environment variables, backend
-choice, starting and checking the API, changing a setting). [`video/Intermediate-jupyter-ai-coding-assistant-config-demo.mp4`](video/Intermediate-jupyter-ai-coding-assistant-config-demo.mp4) is its narrated 4K recording;
+choice, starting and checking the API, changing a setting). [`video/Intermediate-jupyter-ai-coding-assistant-config-demo.mp4`](video/Intermediate-jupyter-ai-coding-assistant-config-demo.mp4) ([YouTube, part 1](https://youtu.be/1VfwvsfwY_0)) is its narrated 4K recording;
 rebuild the notebook with `python scripts/build_config_notebook.py --execute` and re-record it with
 `python scripts/record_config_demo.py` (writes `docs/config_demo.mp4`).
 

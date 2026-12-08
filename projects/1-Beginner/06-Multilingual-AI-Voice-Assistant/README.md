@@ -4,7 +4,7 @@ A fully local, speech-to-speech AI assistant. Ask a question out loud in any of 
 recognizes the language, generates an answer with a local LLM on **Lemonade Server**, and speaks the
 reply in the same language with **XTTS-v2**. Everything runs on your machine; nothing leaves it.
 
-▶ **Demo video:** [`video/Beginner-multilingual-ai-voice-assistant-demo.mp4`](video/Beginner-multilingual-ai-voice-assistant-demo.mp4)
+▶ **Demo video:** [`video/Beginner-multilingual-ai-voice-assistant-demo.mp4`](video/Beginner-multilingual-ai-voice-assistant-demo.mp4) ([YouTube](https://youtu.be/0gP7G_BuZ5M))
 
 ```mermaid
 flowchart LR

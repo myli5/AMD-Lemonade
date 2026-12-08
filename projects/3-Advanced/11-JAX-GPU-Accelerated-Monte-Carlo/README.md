@@ -7,7 +7,7 @@ runs on an **AMD GPU through ROCm/HIP**, on any other XLA device, or on CPU. A l
 **AMD Lemonade Server** turns the results into plain-language risk commentary with an on-device LLM,
 and also voices the demo video through its Kokoro text-to-speech model.
 
-▶ **Narrated demo:** [`video/Advanced-jax-gpu-accelerated-monte-carlo-demo.mp4`](video/Advanced-jax-gpu-accelerated-monte-carlo-demo.mp4) (≈4 min, 4K 3840×2160, English subtitle track),
+▶ **Narrated demo:** [`video/Advanced-jax-gpu-accelerated-monte-carlo-demo.mp4`](video/Advanced-jax-gpu-accelerated-monte-carlo-demo.mp4) ([YouTube](https://youtu.be/-6fhuMU7UTw)) (≈4 min, 4K 3840×2160, English subtitle track),
 plus its [script](demo/output/narration_script.md), [subtitles](demo/output/demo.srt) and [raw results](demo/output/results.json).
 `python demo/make_video.py` rebuilds it from a live run as `demo/output/demo.mp4` (`--resolution 720p|1080p|4k`, default 4k).
 

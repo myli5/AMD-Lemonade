@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mc-engine"
+version = "0.1.0"
+description = "GPU-accelerated Monte Carlo simulation engine: JAX + Lemonade + AMD ROCm"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["jax>=0.4.30", "numpy", "requests"]
+
+[project.optional-dependencies]
+demo = ["matplotlib", "edge-tts"]
+test = ["pytest"]
+# On Linux + AMD GPU install the ROCm build instead of CPU jax:
+#   pip install "jax[rocm]"   (or use the rocm/jax Docker image)
+
+[tool.setuptools]
+packages = ["mc_engine"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

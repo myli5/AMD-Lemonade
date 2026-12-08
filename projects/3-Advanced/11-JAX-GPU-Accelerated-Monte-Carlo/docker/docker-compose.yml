@@ -1,0 +1,11 @@
+services:
+  mc:
+    build: { context: .., dockerfile: docker/Dockerfile }
+    devices: ["/dev/kfd", "/dev/dri"]          # expose the AMD GPU
+    group_add: ["video", "render"]
+    security_opt: ["seccomp=unconfined"]
+    ipc: host
+    extra_hosts: ["host.docker.internal:host-gateway"]   # reach Lemonade on the host
+    environment:
+      - HSA_OVERRIDE_GFX_VERSION=${HSA_OVERRIDE_GFX_VERSION:-}   # e.g. 11.0.0 for some Radeon iGPUs
+    command: ["all"]

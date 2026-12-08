@@ -1,0 +1,140 @@
+1
+00:00:00,200 --> 00:00:12,752
+This is a GPU accelerated Monte Carlo simulation engine, built on JAX,
+AMD's Lemonade Server, and the ROCm open GPU software stack.
+
+2
+00:00:13,552 --> 00:00:15,749
+The models are plain Python.
+
+3
+00:00:15,749 --> 00:00:29,090
+JAX traces them, and its jit, vmap and grad transforms hand the
+program to the XLA compiler, which fuses it into a few kernels for the
+ROCm and HIP runtime on an AMD GPU.
+
+4
+00:00:29,090 --> 00:00:39,448
+The results go to Lemonade Server, which runs a local language model
+as an AI risk analyst and the Kokoro voice you are hearing now.
+
+5
+00:00:40,248 --> 00:00:44,779
+First, the engine checks which device JAX can see.
+
+6
+00:00:44,779 --> 00:00:51,123
+This recording ran on the CPU, because JAX's ROCm build is Linux only.
+
+7
+00:00:51,123 --> 00:00:59,280
+The exact same code runs on the AMD GPU inside the ROCm JAX Docker
+container or under WSL.
+
+8
+00:01:00,080 --> 00:01:00,935
+A warm-up.
+
+9
+00:01:00,935 --> 00:01:07,949
+Throw random points at a square and count how many land inside the
+quarter circle.
+
+10
+00:01:07,949 --> 00:01:14,792
+Streaming 16.8 million samples through batched scans gives pi to
+within 1.3e-04.
+
+11
+00:01:15,592 --> 00:01:16,587
+Now finance.
+
+12
+00:01:16,587 --> 00:01:27,284
+Each line is one simulated stock price, following geometric Brownian
+motion with twenty percent volatility over 252 trading days.
+
+13
+00:01:27,284 --> 00:01:33,1000
+On the right is the terminal price distribution from four hundred
+thousand paths.
+
+14
+00:01:34,800 --> 00:01:47,094
+Pricing a European call with antithetic variates, the Monte Carlo
+estimate converges onto the Black-Scholes value as paths increase.
+
+15
+00:01:47,094 --> 00:01:55,848
+With 16.8 million paths the price is 7.134 against an exact 7.128,
+within 2.3 standard errors.
+
+16
+00:01:56,648 --> 00:02:04,230
+Because the whole simulation is differentiable, jax dot grad gives the
+Greeks directly.
+
+17
+00:02:04,230 --> 00:02:12,248
+Delta, vega and rho all match the analytic values to within 0.05%,
+with no bump and reprice.
+
+18
+00:02:13,048 --> 00:02:19,731
+For risk, four correlated assets are simulated together using a
+Cholesky factor.
+
+19
+00:02:19,731 --> 00:02:31,928
+Over a ten day horizon, the ninety-nine percent value at risk is about
+400 thousand dollars, and the expected shortfall beyond it is 458
+thousand.
+
+20
+00:02:31,928 --> 00:02:37,024
+The same engine prices a path-dependent Asian option at 3.16.
+
+21
+00:02:37,824 --> 00:02:38,397
+Speed.
+
+22
+00:02:38,397 --> 00:02:52,723
+Against vectorised NumPy on the same hardware, the compiled JAX kernel
+processes 402 million paths per second, 7.2 times faster at 67.1
+million paths.
+
+23
+00:02:52,723 --> 00:02:56,448
+On a ROCm GPU, that gap widens further.
+
+24
+00:02:57,248 --> 00:03:06,032
+The European call price is $7.13, matching Black-Scholes ($7.13)
+within 0.57% error.
+
+25
+00:03:06,032 --> 00:03:13,039
+Greeks align closely—delta, vega, rho—showing Monte Carlo accuracy.
+
+26
+00:03:13,039 --> 00:03:20,255
+Portfolio VaR at 99% is $400K, CVaR $457K, indicating high tail risk.
+
+27
+00:03:20,255 --> 00:03:24,124
+JAX outperforms NumPy by 7x in speed.
+
+28
+00:03:24,124 --> 00:03:33,536
+Practical takeaway: use JAX for faster, scalable simulations without
+sacrificing accuracy.
+
+29
+00:03:34,336 --> 00:03:42,694
+One Python codebase, compiled by JAX for AMD GPUs, explained and
+narrated locally by Lemonade.
+
+30
+00:03:42,694 --> 00:03:47,584
+Everything you saw is reproducible from the repository.

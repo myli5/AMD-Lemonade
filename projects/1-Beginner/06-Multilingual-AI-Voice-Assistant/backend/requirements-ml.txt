@@ -1,0 +1,8 @@
+# Real speech engines. Install PyTorch for ROCm FIRST, e.g.
+#   pip install torch torchaudio --index-url https://download.pytorch.org/whl/rocm6.4
+# (or use the rocm/pytorch Docker image, which already ships it).
+openai-whisper>=20240930
+coqui-tts>=0.24
+# Lightweight alternative TTS (TTS_ENGINE=piper): real-time on CPU, voices for all 17 languages
+piper-tts>=1.3
+pyopenjtalk-plus>=0.4   # Japanese phonemizer for Piper

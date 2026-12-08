@@ -1,0 +1,12 @@
+[project]
+name = "amd-multilingual-voice-assistant"
+version = "0.1.0"
+description = "Local multilingual voice assistant: Whisper + Lemonade Server + XTTS-v2 on AMD ROCm"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["backend"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120

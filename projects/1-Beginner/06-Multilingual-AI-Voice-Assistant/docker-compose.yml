@@ -1,0 +1,77 @@
+# Full stack on an AMD GPU (Linux + ROCm).
+# Lemonade Server runs on the host (it manages NPU/iGPU/GPU backends itself):
+#   lemonade-server serve --host 0.0.0.0
+# Then:  docker compose up --build
+name: amd-voice-assistant
+
+x-monitoring: &monitoring
+  restart: unless-stopped
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      LEMONADE_BASE_URL: ${LEMONADE_BASE_URL:-http://host.docker.internal:8000/api/v1}
+      DEVICE: cuda
+      WARMUP: "true"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    # ROCm GPU passthrough
+    devices:
+      - /dev/kfd
+      - /dev/dri
+    group_add:
+      - video
+      - render
+    security_opt:
+      - seccomp=unconfined
+    ipc: host
+    shm_size: 8g
+    volumes:
+      - model-cache:/models
+      - ./voices:/voices:ro
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/frontend.Dockerfile
+    environment:
+      BACKEND_URL: http://backend:8080
+    ports:
+      - "8501:8501"
+    depends_on: [backend]
+    restart: unless-stopped
+
+  prometheus:
+    <<: *monitoring
+    image: prom/prometheus:v3.1.0
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+
+  grafana:
+    <<: *monitoring
+    image: grafana/grafana:11.4.0
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/voice-assistant.json
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "3000:3000"
+    depends_on: [prometheus]
+
+volumes:
+  model-cache:

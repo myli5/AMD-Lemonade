@@ -1,0 +1,6 @@
+[theme]
+base = "light"
+primaryColor = "#0070C0"   # AMD blue: buttons, toggles, tabs, focus rings
+
+[browser]
+gatherUsageStats = false

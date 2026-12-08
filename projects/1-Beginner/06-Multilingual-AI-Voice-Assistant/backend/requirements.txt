@@ -1,0 +1,8 @@
+# Core API (enough for DEMO_MODE=true)
+fastapi>=0.115
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+httpx>=0.27
+numpy>=1.26
+prometheus-client>=0.20
+langdetect>=1.0.9
